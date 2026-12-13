@@ -1,0 +1,22 @@
+# Python / Virtual Environment
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Datasets & Raw Downloads
+data/
+
+# Downloaded Pretrained Base Weights
+yolo11s.pt
+
+# Training Runs & Intermediate Artifacts (keep only C1 summary & best.pt)
+runs/*
+!runs/c1_detector_summary.json
+!runs/detect/
+runs/detect/*
+!runs/detect/mot17_yolo11s/
+runs/detect/mot17_yolo11s/*
+!runs/detect/mot17_yolo11s/weights/
+runs/detect/mot17_yolo11s/weights/*
+!runs/detect/mot17_yolo11s/weights/best.pt

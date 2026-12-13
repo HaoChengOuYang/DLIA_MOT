@@ -1,0 +1,22 @@
+{
+  "seed": 42,
+  "imgsz": 640,
+  "epochs": 30,
+  "batch": 16,
+  "device": "NVIDIA GeForce RTX 3080 Ti",
+  "c1_test_results": {
+    "coco_pretrained_yolo11s": {
+      "precision": 0.7578178324659021,
+      "recall": 0.5242510039045875,
+      "mAP50": 0.6253816169385713,
+      "mAP50_95": 0.3691691694034568
+    },
+    "mot17_finetuned_yolo11s": {
+      "precision": 0.8747983413899563,
+      "recall": 0.6738651714502489,
+      "mAP50": 0.7652810961177812,
+      "mAP50_95": 0.4578708627227671
+    }
+  },
+  "best_weights": "C:\\Users\\Adrian Ouyang\\Documents\\DLIA_MOT\\runs\\detect\\mot17_yolo11s\\weights\\best.pt"
+}
