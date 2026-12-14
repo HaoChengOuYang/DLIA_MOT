@@ -60,8 +60,8 @@ def outcome(ids, tid, vis, before, after):
     return "same" if old == new else "different"
 
 
-def main():
-    OUT.mkdir(exist_ok=True, parents=True)
+def main(methods=METHODS, out=OUT):
+    out.mkdir(exist_ok=True, parents=True)
     root = Path("runs/b0/test/all")
     rows = []
     totals = defaultdict(Counter)
@@ -72,24 +72,24 @@ def main():
                 gt[int(row[0])].append(row)
                 visibility[int(row[1])][int(row[0])] = row[8]
         matches = {}
-        for m in METHODS:
+        for m in methods:
             path = Path(f"runs/{m.lower()}/test/all/trackers/{m}/data/{seq}.txt")
             matches[m] = match(gt, np.loadtxt(path, delimiter=",", ndmin=2))
         for tid, vis in visibility.items():
             for before, after in events(vis):
-                labels = [outcome(matches[m], tid, vis, before, after) for m in METHODS]
+                labels = [outcome(matches[m], tid, vis, before, after) for m in methods]
                 rows.append([seq, tid, before, after, *labels])
-                for m, label in zip(METHODS, labels):
+                for m, label in zip(methods, labels):
                     totals[m][label] += 1
-    with (OUT / "visibility_events.csv").open("w", newline="") as f:
+    with (out / "visibility_events.csv").open("w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["sequence", "gt_id", "before_local", "after_local", *METHODS])
+        writer.writerow(["sequence", "gt_id", "before_local", "after_local", *methods])
         writer.writerows(rows)
-    with (OUT / "recovery.csv").open("w", newline="") as f:
+    with (out / "recovery.csv").open("w", newline="") as f:
         writer = csv.writer(f)
         keys = ["same", "different", "missing_before", "missing_after"]
         writer.writerow(["method", "events", *keys, "same_pct_all"])
-        for m in METHODS:
+        for m in methods:
             counts = totals[m]
             rate = round(100*counts["same"]/len(rows), 3) if rows else ""
             writer.writerow([m, len(rows), *[counts[k] for k in keys], rate])

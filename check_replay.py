@@ -6,9 +6,10 @@ import numpy as np
 from run_b1 import Boxes, ROOT, ReIDTracker
 from run_p1 import MotionTracker
 from run_p2 import ProtectedTracker
+from run_p3 import CombinedTracker
 
 
-def check(method, split="test/all", disable_motion=False, disable_protection=False):
+def check(method, split="test/all", disable_motion=False, disable_protection=False, combined=False):
     root = ROOT / "runs" / method.lower() / split
     cfg = json.loads((root / "config.json").read_text())
     for name, length in json.loads((root / "lengths.json").read_text()).items():
@@ -17,6 +18,8 @@ def check(method, split="test/all", disable_motion=False, disable_protection=Fal
             tracker = MotionTracker(cfg, enabled=not disable_motion)
         if method == "P2" or disable_protection:
             tracker = ProtectedTracker(cfg, enabled=not disable_protection)
+        if method == "P3" or combined:
+            tracker = CombinedTracker(cfg, motion=method in ("P1", "P3"), protection=method in ("P2", "P3"))
         if method != "B0":
             with np.load(ROOT / "runs/b1" / split / "embeddings" / (name + ".npz")) as data:
                 vectors, offsets = data["vectors"], data["offsets"]

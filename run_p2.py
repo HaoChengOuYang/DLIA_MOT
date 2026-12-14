@@ -26,6 +26,16 @@ def overlap_risk(boxes, threshold):
     return risk
 
 
+def update_policy(value, initialized, alpha, policy):
+    if value >= policy["moderate_iou"] and not initialized:
+        return "defer", 0.
+    if value >= policy["severe_iou"]:
+        return "freeze", 0.
+    if value >= policy["moderate_iou"]:
+        return "slow", alpha * policy["moderate_multiplier"]
+    return "normal", alpha
+
+
 class ProtectedTracker(ReIDTracker):
     def __init__(self, cfg, enabled=True):
         super().__init__(cfg["tracker"], cfg["weight"], cfg["alpha"])
@@ -43,14 +53,7 @@ class ProtectedTracker(ReIDTracker):
             return self.alpha
         value = self.risk[track.idx]
         tid = track.track_id
-        if value >= self.policy["moderate_iou"] and tid not in self.memory:
-            action, rate = "defer", 0.
-        elif value >= self.policy["severe_iou"]:
-            action, rate = "freeze", 0.
-        elif value >= self.policy["moderate_iou"]:
-            action, rate = "slow", self.alpha * self.policy["moderate_multiplier"]
-        else:
-            action, rate = "normal", self.alpha
+        action, rate = update_policy(value, tid in self.memory, self.alpha, self.policy)
         self.counts[action] += 1
         if action != "normal":
             self.states[tid] = action

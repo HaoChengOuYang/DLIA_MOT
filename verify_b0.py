@@ -9,7 +9,7 @@ import numpy as np
 
 
 def verify(root):
-    method = next(m for m in ("P2", "P1", "B1", "B0") if (root / "trackers" / m).exists())
+    method = next(m for m in ("P3", "P2", "P1", "B1", "B0") if (root / "trackers" / m).exists())
     lengths = json.loads((root / "lengths.json").read_text())
     with (root / "metrics.csv").open() as stream:
         scores = {row["sequence"]: row for row in csv.DictReader(stream)}

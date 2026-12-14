@@ -94,3 +94,13 @@ separately test delayed initialization on tune data. All four runs shared
 the same detections and GT. P1 and P2 reused identical B1 embedding files.
 See [per-sequence differences](results/p2/comparison.csv) and
 [event-level outcomes](results/p2/visibility_events.csv).
+
+## P3 combined tracking — 2026-12-14
+
+P3 reused B0 detections and B1 OSNet descriptors across all 2,659 frames.
+It scored 45.1655 HOTA, 52.8474 IDF1 and 38.8217 MOTA with 681 switches.
+The [interaction analysis](results/p3/ANALYSIS.md) shows six fewer switches
+than the additive prediction, with no corresponding HOTA or IDF1 improvement.
+See the [five-way comparison](results/p3/comparison.csv) for sequence-level
+effects and the [joint events](results/p3/joint_events.csv) for low visibility
+with estimated turns or stops.

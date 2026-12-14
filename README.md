@@ -200,3 +200,33 @@ missing-after, then same or different ID. Percentages use all events.
 These are heuristic visibility dips, which can include truncation or camera
 motion. This diagnostic does not use TrackEval's temporal matching or
 distractor preprocessing. Event frame numbers are split-local.
+
+## P3 combined tracking
+
+Run the previous four methods and their video compilations first. P3 uses
+their fixed parameters without a new detector or embedding pass. Motion
+correction affects only first-pass predicted boxes. IoU risk is computed
+from current detections. Association reads the previous appearance memory.
+The matched detection index then selects the P2 write rate. Finally, P1
+records the matched center for the next frame. A label such as
+`turn/freeze` shows both decisions. The `joint_actions` counter counts
+track-frame decisions, not unique events.
+
+```powershell
+.venv\Scripts\python.exe -m unittest -v test_b0 test_b1 test_motion test_p2 test_p3
+.venv\Scripts\python.exe run_p3.py
+.venv\Scripts\python.exe run_p3.py --split test
+.venv\Scripts\python.exe verify_b0.py runs/p3/test/all
+.venv\Scripts\python.exe -c "from check_replay import check; [check(m, combined=True) for m in ('B1','P1','P2','P3')]"
+.venv\Scripts\python.exe combine_b0.py runs/p3/test/all
+.venv\Scripts\python.exe compare_p3.py
+```
+
+The [five-way video](results/p3/B0_B1_P1_P2_P3.mp4) shows B0, B1 and P1
+across the top, with P2, P3 and combined TrackEval scores below.
+See the [P3 video](results/p3/P3_MOT17.mp4), [paired comparisons](results/p3/comparison.csv)
+and [analysis](results/p3/ANALYSIS.md). The script checks detections, GT,
+sequence lengths, B1 settings, embedding hashes and the 96 previous event
+outcomes before making the comparison video. The interaction column is
+`(P3 - P2) - (P1 - B1)`, computed on the reported scale. For switch counts
+negative is favorable, whereas for HOTA positive is favorable.

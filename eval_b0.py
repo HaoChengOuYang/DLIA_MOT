@@ -51,4 +51,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
     root = parser.parse_args().root
-    evaluate(root, json.loads((root / "lengths.json").read_text()), next(m for m in ("P2", "P1", "B1", "B0") if (root / "trackers" / m).exists()))
+    evaluate(root, json.loads((root / "lengths.json").read_text()), next(m for m in ("P3", "P2", "P1", "B1", "B0") if (root / "trackers" / m).exists()))
