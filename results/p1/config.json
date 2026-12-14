@@ -1,0 +1,105 @@
+{
+  "split": "test",
+  "sequence": null,
+  "device": "cuda:0",
+  "tracker": {
+    "tracker_type": "bytetrack",
+    "track_high_thresh": 0.25,
+    "track_low_thresh": 0.1,
+    "new_track_thresh": 0.25,
+    "track_buffer": 30,
+    "match_thresh": 0.8,
+    "fuse_score": true
+  },
+  "torch": "2.14.1+cu126",
+  "ultralytics": "8.4.237",
+  "weights_sha256": "4907e97c7ad6b55ed2efe171628b4dc68c255f278d9435738f0468e29762b623",
+  "imgsz": 640,
+  "conf": 0.1,
+  "iou": 0.7,
+  "classes": [
+    0
+  ],
+  "max_det": 300,
+  "weight": 0.25,
+  "alpha": 0.1,
+  "osnet_url": "https://huggingface.co/kaiyangzhou/osnet/resolve/a5c5cc037c24235cda3b21085b93ad77c9616224/osnet_x1_0_msmt17_combineall_256x128_amsgrad_ep150_stp60_lr0.0015_b64_fb10_softmax_labelsmooth_flip_jitter.pth",
+  "osnet_sha256": "48df972f72887b95cf3b43b3a07c3a7d2398381aea0f9cae64a7ef11d512b727",
+  "detections_sha256": {
+    "MOT17-02-FRCNN": "744aaee42b0a6e9ddac6068681f95e4957c4ff139767238cad78f1fa39f33868",
+    "MOT17-04-FRCNN": "4ad87bf1757bf0cdd6fe99b1ac30fcceefd9439d30f58b9ffe486cd754b32d99",
+    "MOT17-05-FRCNN": "3fd7aa883832b03423fd8d91bee54b4099ca13fb72f934c017d58b05d1ae2b4f",
+    "MOT17-09-FRCNN": "a9fb112339d7d0ada3f18b7a1463188991f6ee068a54a500638b17809ed5cc39",
+    "MOT17-10-FRCNN": "2e64246f438aaf798b089f2f34c0f49b75ae5e96b86e77ca940103a7ec573c7e",
+    "MOT17-11-FRCNN": "e05be702f52b3e7334a78e6762433a33c3f9d9221f7b63e67fe230e520b614d2",
+    "MOT17-13-FRCNN": "d157d003f686357138c607623a94df142a1a0f16ea85702ac62edae4505a3c5e"
+  },
+  "min_iou": 0.1,
+  "embeddings_sha256": {
+    "MOT17-02-FRCNN": "2895951afcb3a143d222b1854a3ecf588d12f35b0e6658105a9d2737cff417db",
+    "MOT17-04-FRCNN": "f1c59de59833aca884f6faaabbea89782c6fedad1b12ecdbe9d69ceb1b3794f9",
+    "MOT17-05-FRCNN": "f790b69f7dff1e1a63c6a1f05d2df92b2ff49f587f31b0e9e327534239a1afbb",
+    "MOT17-09-FRCNN": "b7cf069100ba36d2dde0b043d06b6cbe0c34cd907d758ba971e2ac6f277c37b3",
+    "MOT17-10-FRCNN": "beaa8851313b3543dc346fe847cb030333bfa9ccae4a55355f5ae62051165d7f",
+    "MOT17-11-FRCNN": "764adb596ef8c56f8ac357429315bde41b72a343e0aa5b9ead4e07c59d80532c",
+    "MOT17-13-FRCNN": "a543af9d1cfc348377cb216753a2ef92fb90155aba3e034a4b427cf1758c7ead"
+  },
+  "motion_counts": {
+    "MOT17-02-FRCNN": {
+      "warmup": 2330,
+      "move": 4115,
+      "decel": 221,
+      "stop": 827,
+      "turn": 1080,
+      "accel": 454
+    },
+    "MOT17-04-FRCNN": {
+      "warmup": 2627,
+      "move": 11037,
+      "stop": 7675,
+      "turn": 1146,
+      "accel": 1262,
+      "decel": 391
+    },
+    "MOT17-05-FRCNN": {
+      "warmup": 997,
+      "move": 1304,
+      "accel": 175,
+      "decel": 70,
+      "turn": 526,
+      "stop": 106
+    },
+    "MOT17-09-FRCNN": {
+      "warmup": 481,
+      "move": 1144,
+      "accel": 183,
+      "stop": 80,
+      "decel": 136,
+      "turn": 115
+    },
+    "MOT17-10-FRCNN": {
+      "warmup": 1674,
+      "move": 2410,
+      "accel": 332,
+      "decel": 181,
+      "stop": 91,
+      "turn": 957
+    },
+    "MOT17-11-FRCNN": {
+      "warmup": 480,
+      "move": 1995,
+      "turn": 161,
+      "decel": 118,
+      "accel": 289,
+      "stop": 394
+    },
+    "MOT17-13-FRCNN": {
+      "warmup": 787,
+      "move": 1261,
+      "turn": 134,
+      "accel": 80,
+      "decel": 31
+    }
+  },
+  "motion_source_sha256": "2990b96edb007b84e70a4661bd759de568a062961ba51156f1b6d99f6317d3a8"
+}

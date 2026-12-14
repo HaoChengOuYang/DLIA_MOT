@@ -8,7 +8,7 @@ import imageio_ffmpeg
 
 
 def combine(root):
-    method = "B1" if (root / "trackers/B1").exists() else "B0"
+    method = next(m for m in ("P1", "B1", "B0") if (root / "trackers" / m).exists())
     names = list(json.loads((root / "lengths.json").read_text()))
     cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-y"]
     filters = []

@@ -62,6 +62,12 @@ class ReIDTracker(BYTETracker):
         self.memory = {}
 
     def _first_association(self, strack_pool, detections, activated, refind):
+        costs = self.first_costs(strack_pool, detections)
+        matches, ut, ud = matching.linear_assignment(costs, thresh=self.args.match_thresh)
+        self._apply_matches(matches, strack_pool, detections, activated, refind)
+        return ut, ud
+
+    def first_costs(self, strack_pool, detections):
         costs = self.get_dists(strack_pool, detections)
         if strack_pool and detections and self.weight:
             spatial = matching.iou_distance(strack_pool, detections)
@@ -73,9 +79,7 @@ class ReIDTracker(BYTETracker):
                 valid = (spatial[i] <= .9) & np.any(feats, axis=1)
                 appearance = (1 - np.clip(feats[valid] @ old, -1, 1)) / 2
                 costs[i, valid] = (1-self.weight)*costs[i, valid] + self.weight*appearance
-        matches, ut, ud = matching.linear_assignment(costs, thresh=self.args.match_thresh)
-        self._apply_matches(matches, strack_pool, detections, activated, refind)
-        return ut, ud
+        return costs
 
     def update(self, boxes, image):
         output = super().update(boxes, image)
@@ -94,6 +98,8 @@ class ReIDTracker(BYTETracker):
 
 
 class Replay:
+    embeddings = None
+
     def __init__(self, encoder, tracker):
         self.encoder, self.tracker = encoder, tracker
         self.embeddings = []
@@ -104,7 +110,8 @@ class Replay:
             raise ValueError(f"Misaligned cache at {frame}")
         boxes = Boxes(np.array(record["xyxy_conf_cls"], np.float32).reshape(-1, 6), image.shape[:2])
         self.tracker.features = self.encoder(image, boxes, self.tracker.args.track_high_thresh)
-        self.embeddings.append(self.tracker.features)
+        if self.embeddings is not None:
+            self.embeddings.append(self.tracker.features)
         return boxes
 
 

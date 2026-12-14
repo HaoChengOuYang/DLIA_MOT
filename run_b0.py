@@ -39,7 +39,7 @@ def prepare_gt(source, target, start, end):
                 dst.write(f"{int(frame)-start+1},{rest}")
 
 
-def draw(image, tracks, trails, title):
+def draw(image, tracks, trails, title, states=None):
     for track in tracks:
         x1, y1, x2, y2, tid = map(int, track[:5])
         color = tuple(65 + (tid * k) % 190 for k in (47, 83, 129))
@@ -49,6 +49,8 @@ def draw(image, tracks, trails, title):
         cv2.rectangle(image, (x1, y1), (x2, y2), color, 2)
         y = max(18, y1)
         label = f"ID {tid}"
+        if states and tid in states:
+            label += " " + states[tid]
         width = cv2.getTextSize(label, 0, .5, 1)[0][0]
         cv2.rectangle(image, (x1, y-18), (x1+width+6, y), color, -1)
         cv2.putText(image, label, (x1+3, y-4), 0, .5, (0, 0, 0), 1, cv2.LINE_AA)
@@ -65,7 +67,7 @@ def run_sequence(folder, out, model, config, args, replay=None):
     start, end = bounds(n, args.split)
     print(name, start, end, fps, flush=True)
     prepare_gt(folder / "gt/gt.txt", out / "gt" / name / "gt/gt.txt", start, end)
-    method = "B1" if replay else "B0"
+    method = getattr(replay, "method", "B1") if replay else "B0"
     tracker = replay.tracker if replay else BYTETracker(args=IterableSimpleNamespace(**config))
     trails = defaultdict(lambda: deque(maxlen=24))
     video = out / "videos" / (name + ".mp4")
@@ -92,7 +94,8 @@ def run_sequence(folder, out, model, config, args, replay=None):
             for track in tracks:
                 x, y, right, bottom, tid, score = track[:6]
                 mot.write(f"{local},{int(tid)},{x:.4f},{y:.4f},{right-x:.4f},{bottom-y:.4f},{score:.6f},-1,-1,-1\n")
-            draw(image, tracks, trails, f"{method}  |  {name}  |  Frame {frame}  |  Tracks {len(tracks)}")
+            draw(image, tracks, trails, f"{method}  |  {name}  |  Frame {frame}  |  Tracks {len(tracks)}",
+                 getattr(tracker, "states", None))
             encoder.stdin.write(image.tobytes())
             if local % 100 == 0:
                 print(local, flush=True)

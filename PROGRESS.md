@@ -52,3 +52,22 @@ offset the increase in false positives. MOT17-04 had 10 fewer switches,
 while MOT17-02 had 21 more. The largest IDF1 decrease occurred on MOT17-05
 (57.07 to 47.66). These aggregate results do not establish an occlusion
 benefit. See [all sequences](results/b0_b1/comparison.csv).
+
+## P1 motion prediction — 2026-12-14
+
+|Method|HOTA|IDF1|MOTA|IDSW|FP|FN|Frag|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|B0|45.9613|53.5181|40.5129|697|12186|19265|818|
+|B1|45.9745|53.4269|37.9908|707|14068|18736|912|
+|P1|45.8664|53.4065|38.0056|698|14049|18756|915|
+
+P1 reduced switches by nine versus B1, including eight fewer on MOT17-02
+but seven more on MOT17-04. Aggregate HOTA fell by 0.1081 points. B0
+retained the fewest ID switches. On 51,729 eligible GT-history predictions,
+mean center error fell from 2.011 to 1.857 px and mean IoU rose from 0.9299
+to 0.9328. The isolated gain did not translate to higher tracking HOTA.
+
+Nine tests passed. All seven P1 track files matched replay exactly.
+Disabling motion reproduced B1 on all sequences. Verified the seven native
+videos and both 3,213-frame compilations. The [comparison](results/p1/comparison.csv)
+reports P1 minus each baseline for each sequence and TrackEval's combined row.

@@ -116,3 +116,43 @@ feature arrays are regenerated locally under `runs`. The source imagery comes
 from [MOT17](https://motchallenge.net/data/MOT17/). IDs are local to each
 method and sequence. Compare continuity within a panel, not numeric equality
 across panels.
+
+## PROP 1 — adaptive position prediction
+
+Run after B0 and B1, including their tune smoke runs and compilations.
+P1 reuses B0 detections and B1 descriptor arrays, verifies frame counts and
+GT, and records input hashes. It does not run either neural network.
+
+```powershell
+.venv\Scripts\python.exe -m unittest -v test_b0 test_b1 test_motion
+.venv\Scripts\python.exe run_p1.py
+.venv\Scripts\python.exe run_p1.py --split test
+.venv\Scripts\python.exe verify_b0.py runs/p1/test/all
+.venv\Scripts\python.exe -c "from check_replay import check; check('P1'); check('B1', disable_motion=True)"
+.venv\Scripts\python.exe eval_motion.py
+.venv\Scripts\python.exe combine_b0.py runs/p1/test/all
+.venv\Scripts\python.exe compare_p1.py
+```
+
+For frame t, the last seven consecutive matched centers through t−1 give
+two three-frame average velocities. Speed is measured in median box heights
+per frame. Stop requires speed below 0.005. Turn requires both speeds above
+0.007 and a direction change above 35 degrees. Acceleration and deceleration
+require a speed change exceeding both 0.004 and 25% of the earlier speed.
+Two consecutive votes activate a correction. Other cases use constant velocity.
+A missing match resets history. These image-plane states include camera motion.
+
+During the first assignment only, shift a copy of the Kalman prediction by
+60% of the difference between target velocity and KF velocity, capped at
+2.5% of median box height. Stop targets zero, turn follows the recent direction,
+and acceleration or braking extrapolates one velocity step without reversing.
+The original filter handles measurement updates. Second-stage association and
+appearance memory retain B1 behavior. Video labels show the state used before
+matching. No state label is shown during warmup or after gaps.
+
+See [three-way video](results/p1/B0_B1_P1.mp4), [P1 video](results/p1/P1_MOT17.mp4),
+[TrackEval comparison](results/p1/comparison.csv) and [one-step analysis](results/p1/motion.csv).
+The one-step analysis replays consecutive GT boxes with known identity and
+identical KF history. It excludes warmup and evaluates against the next GT box.
+The state groups are heuristic estimates, not annotated actions. These errors
+do not measure end-to-end tracking or predict unseen abrupt changes.
