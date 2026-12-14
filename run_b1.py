@@ -55,7 +55,21 @@ class Encoder:
         return features
 
 
+def association_cost(base, appearance, weight, policy, threshold):
+    if policy == "original":
+        return (1-weight)*base + weight*appearance
+    if policy == "gated":
+        return np.where(base <= threshold, (1-weight)*base + weight*appearance, base)
+    if policy == "centered":
+        return base + weight*(appearance-.20)
+    if policy == "penalty":
+        return base + weight*np.maximum(0, appearance-.20)
+    raise ValueError(policy)
+
+
 class ReIDTracker(BYTETracker):
+    policy_name = "original"
+    audit = None
     def __init__(self, config, weight, alpha):
         super().__init__(IterableSimpleNamespace(**config))
         self.weight, self.alpha = weight, alpha
@@ -64,11 +78,17 @@ class ReIDTracker(BYTETracker):
     def _first_association(self, strack_pool, detections, activated, refind):
         costs = self.first_costs(strack_pool, detections)
         matches, ut, ud = matching.linear_assignment(costs, thresh=self.args.match_thresh)
+        if self.audit is not None:
+            for i, j in matches:
+                self.audit["assigned"] += 1
+                self.audit["above_spatial_threshold"] += int(self.base_costs[i, j] > self.args.match_thresh)
         self._apply_matches(matches, strack_pool, detections, activated, refind)
         return ut, ud
 
     def first_costs(self, strack_pool, detections):
         costs = self.get_dists(strack_pool, detections)
+        if self.audit is not None:
+            self.base_costs = costs.copy()
         if strack_pool and detections and self.weight:
             spatial = matching.iou_distance(strack_pool, detections)
             feats = self.features[[d.idx for d in detections]]
@@ -78,7 +98,8 @@ class ReIDTracker(BYTETracker):
                     continue
                 valid = (spatial[i] <= .9) & np.any(feats, axis=1)
                 appearance = (1 - np.clip(feats[valid] @ old, -1, 1)) / 2
-                costs[i, valid] = (1-self.weight)*costs[i, valid] + self.weight*appearance
+                costs[i, valid] = association_cost(costs[i, valid], appearance, self.weight,
+                                                   self.policy_name, self.args.match_thresh)
         return costs
 
     def memory_rate(self, track):
@@ -125,12 +146,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", choices=["test", "tune"], default="tune")
     parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--all-tune", action="store_true")
     parser.add_argument("--weight", type=float, default=.25)
     parser.add_argument("--alpha", type=float, default=.1)
     args = parser.parse_args()
     if not (0 <= args.weight <= 1 and 0 < args.alpha <= 1):
         parser.error("weight must be in [0,1] and alpha in (0,1]")
-    suffix = "all" if args.split == "test" else "MOT17-02-FRCNN"
+    suffix = "all" if args.split == "test" or args.all_tune else "MOT17-02-FRCNN"
     base = ROOT / "runs/b0" / args.split / suffix
     out = ROOT / "runs/b1" / args.split / suffix
     for folder in ("trackers/B1/data", "videos", "detections", "embeddings"):

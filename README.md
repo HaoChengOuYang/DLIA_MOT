@@ -230,3 +230,39 @@ sequence lengths, B1 settings, embedding hashes and the 96 previous event
 outcomes before making the comparison video. The interaction column is
 `(P3 - P2) - (P1 - B1)`, computed on the reported scale. For switch counts
 negative is favorable, whereas for HOTA positive is favorable.
+
+## Association study
+
+The earlier runs stay unchanged. The following commands use the existing
+test caches from B0 and B1 and the committed P3 input hashes. Run from
+the repository root after installing the B0 requirements. The first two
+commands prepare **all seven** tune slices, independent of the 60-frame
+smoke test. Skip them if the full tune caches already exist.
+
+```powershell
+.venv\Scripts\python.exe run_b0.py --split tune
+.venv\Scripts\python.exe run_b1.py --split tune --all-tune
+.venv\Scripts\python.exe -m unittest discover
+.venv\Scripts\python.exe optimize.py tune
+.venv\Scripts\python.exe optimize.py test
+.venv\Scripts\python.exe report_association.py
+```
+
+The tune command writes all ten B1 candidates and locks the one with the
+highest combined TrackEval HOTA, breaking ties by IDF1 then fewer switches.
+The test command uses the saved choice for B1, P1, P2 and P3. B0 always
+uses stock ByteTrack. It also verifies the original B0 and B1 output rows.
+Only the first association cost changes. P1 prediction, P2 memory policy,
+lost buffers, low-score matching, detection order and OSNet weights stay fixed.
+
+For valid appearance pairs with IoU at least 0.10, let S = 1 − IoU × score,
+A = (1 − cosine)/2, and w be the candidate weight. Missing templates and
+other pairs retain S. The original policy uses (1 − w)S + wA. The gated
+variant uses that blend only for S ≤ 0.80. Centered uses S + w(A − 0.20)
+and penalty uses S + w max(0, A − 0.20). The audit counts accepted
+first-pass links whose original S exceeded 0.80, not unique people or
+verified wrong matches. The B0 audit counters are unused.
+
+See [results and limitations](results/association/REPORT.md), the
+[tune grid](results/association/tune.csv), [test summary](results/association/test.csv)
+and [per-sequence changes](results/association/changes.csv).

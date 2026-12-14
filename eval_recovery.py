@@ -60,7 +60,7 @@ def outcome(ids, tid, vis, before, after):
     return "same" if old == new else "different"
 
 
-def main(methods=METHODS, out=OUT):
+def main(methods=METHODS, out=OUT, track_root=None):
     out.mkdir(exist_ok=True, parents=True)
     root = Path("runs/b0/test/all")
     rows = []
@@ -74,6 +74,8 @@ def main(methods=METHODS, out=OUT):
         matches = {}
         for m in methods:
             path = Path(f"runs/{m.lower()}/test/all/trackers/{m}/data/{seq}.txt")
+            if track_root is not None:
+                path = track_root / m / "tracks" / f"{seq}.txt"
             matches[m] = match(gt, np.loadtxt(path, delimiter=",", ndmin=2))
         for tid, vis in visibility.items():
             for before, after in events(vis):

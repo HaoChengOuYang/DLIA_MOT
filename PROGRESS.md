@@ -104,3 +104,13 @@ than the additive prediction, with no corresponding HOTA or IDF1 improvement.
 See the [five-way comparison](results/p3/comparison.csv) for sequence-level
 effects and the [joint events](results/p3/joint_events.csv) for low visibility
 with estimated turns or stops.
+
+## Association tuning — 2026-12-14
+
+All 21 tests passed. Ten B1 settings used 532 tune frames. The spatial
+gate with unchanged 0.25 appearance weight won on combined tune HOTA.
+Replayed five methods on the original 2,659 test frames. Original B0 and
+B1 reproduced exactly. Gated B1 reduced FP but lost a little HOTA and
+IDF1. Gated P3 led all five reruns with 46.2820 HOTA, 54.4755 IDF1,
+40.6221 MOTA and 635 switches. See [analysis](results/association/REPORT.md).
+Earlier videos and tables document the original policy.
