@@ -122,3 +122,33 @@ passed. The five locked methods completed 8,931 MOT20 frames each.
 P2 led on HOTA and IDF1 and had the fewest switches. B0 led on MOTA.
 See the [transfer report](results/mot20/REPORT.md) and
 [optimized montage](results/association/videos/all.mp4).
+
+## Phase 1 counting and movement analysis — 2026-12-14
+
+Locked rule: bottom-centre crossings, 1 % height hysteresis band,
+2-frame confirmation and segment extent check. Lines are the best
+horizontal and best vertical line per sequence by train-split GT
+crossings. This gives 14 lines, 28 line-direction cells and 143 GT test
+crossings. The five locked track files were counted unchanged.
+
+|Method|Predicted|MAE|Static MAE|Moving MAE|Σ\|err\|/GT|Event F1|
+|---|---:|---:|---:|---:|---:|---:|
+|B0|152|2.5357|2.6667|2.4375|49.65 %|0.6237|
+|B1|160|2.6786|2.2500|3.0000|52.45 %|0.6337|
+|P1|159|2.7143|2.2500|3.0625|53.15 %|0.6291|
+|P2|165|2.7143|2.2500|3.0625|53.15 %|0.6299|
+|P3|164|2.7500|2.1667|3.1875|53.85 %|0.6254|
+
+Every paired-bootstrap 95 % CI for ΔMAE versus B0 includes zero. P3 is
+lowest on static cameras and B0 is lowest on moving cameras. Errors come
+mostly from shared detector box jitter and missed detections rather than
+ID switches. ID switches near the line cause 5–8 missed crossings per
+method. On MOT17-04 one stationary person was counted five times by B0.
+Without hysteresis the total error exceeds 100 %. Rankings change across
+anti-jitter settings (descriptive sensitivity only). All methods recover
+the GT dominant direction on 7/7 sequences, except P1 on MOT17-11.
+
+16 counting tests passed, including exact reproduction of committed
+counts. The existing 21 tests were not re-run because no existing file
+changed. Each rendered video recomputes and asserts the table counts. See
+the [report](results/counting/REPORT.md) and [videos](results/counting/videos).

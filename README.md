@@ -300,3 +300,34 @@ the shared input manifest and a ZIP of the five MOT outputs. To replay
 evaluation from published tracks, unzip tracks.zip under
 `runs/mot20/trackers` and run evaluate20.py with the dataset in place.
 The manifest documents the inference inputs, not the source images.
+
+## Phase 1 — line-crossing counting and movement direction
+
+`counting.py` counts two-direction (IN / OUT) crossings of any virtual
+line by the bounding-box bottom centre. It uses a hysteresis band,
+consecutive-frame confirmation and a segment-extent check, with optional
+box-height-relative bands and once-per-ID counting. The same rule counts
+GT and every tracker. `MotionAnalyzer` labels each track with an
+eight-way direction or STOP from its 0.5 s velocity. Lines were selected
+from train-split GT only (`select_lines.py` → `configs/count_lines.json`).
+Counting reads the committed locked MOT tracks and needs no GPU.
+
+```powershell
+.venv\Scripts\python.exe -m unittest -v test_counting
+.venv\Scripts\python.exe select_lines.py
+.venv\Scripts\python.exe eval_counting.py
+.venv\Scripts\python.exe plot_counting.py
+.venv\Scripts\python.exe demo_counting.py
+# Custom lines on any MOT file. Crossing to the left of A->B is IN.
+# --first-image is the 1-based image index for track frame 1.
+.venv\Scripts\python.exe demo_counting.py --tracks results\association\P3\tracks\MOT17-04-FRCNN.txt `
+    --images data\raw\MOT17\train\MOT17-04-FRCNN\img1 --first-image 526 --fps 30 `
+    --line 0,600,1920,600 --line 960,1050,960,30 --out results\counting\videos\custom.mp4
+```
+
+`eval_counting.py` needs only `numpy` and `scipy`. `demo_counting.py`
+also needs OpenCV and ffmpeg (imageio-ffmpeg or system). See the
+[counting report](results/counting/REPORT.md), the
+[per-line counts](results/counting/counts.csv), the
+[summary](results/counting/summary.csv) and the
+[videos](results/counting/videos).
