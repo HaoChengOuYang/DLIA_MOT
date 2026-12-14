@@ -40,3 +40,79 @@
 # 2. Run C1 evaluation & YOLO11s fine-tuning
 .venv\Scripts\python.exe train_yolo11s.py
 ```
+
+## B0 tracking with the existing fine-tuned detector
+
+Run from the repository root on Windows with Python 3.12 and an NVIDIA GPU.
+Skip the first three commands if the B0 environment is already installed.
+The first run uses the existing MOT17 preparation helper to download MOT17.zip
+and extract only the seven FRCNN training sequences. No retraining is needed.
+
+```powershell
+uv venv --python 3.12 .venv
+uv pip install torch==2.14.1+cu126 torchvision==0.29.1+cu126 --index-url https://download.pytorch.org/whl/cu126
+uv pip install -r requirements-b0.txt
+.venv\Scripts\python.exe -m unittest -v test_b0
+.venv\Scripts\python.exe run_b0.py --split tune --sequence MOT17-02-FRCNN
+.venv\Scripts\python.exe run_b0.py --split test
+.venv\Scripts\python.exe verify_b0.py runs/b0/test/all
+.venv\Scripts\python.exe combine_b0.py runs/b0/test/all
+```
+
+The default device is GPU 0. Pass `--device cpu` for CPU inference.
+The test split is the second half of each labeled training sequence, starting
+at floor(N/2)+1. It is a local evaluation, not an official MOTChallenge submission.
+YOLO11s uses person class 0, image size 640, confidence 0.10, NMS IoU 0.70.
+The stock Ultralytics ByteTrack config uses score fusion, a 30-frame lost buffer
+and no ReID. State resets per sequence. All frames including empty ones advance
+the tracker. TrackEval applies MOT17 preprocessing to split-local GT and predictions.
+
+Under `runs/b0/test/all`, see `config.json`, `metrics.csv` (percent scale),
+`evaluation/B0` (native TrackEval tables), `trackers/B0/data` (MOT text),
+`videos` (native frame rate), and `B0_MOT17.mp4` (30 fps playback copy).
+The video overlay and detection JSONL cache retain source frame numbers.
+GT and MOT result files start at frame 1 within each split.
+Recompute metrics without inference using
+`.venv\Scripts\python.exe eval_b0.py runs/b0/test/all`.
+
+## B1 and paired comparison
+
+Run the B0 commands first. B1 reads the B0 JSONL files and original images.
+It never invokes the detector. The first run downloads the frozen
+[OSNet x1.0 MSMT17 checkpoint](https://huggingface.co/kaiyangzhou/osnet/tree/a5c5cc037c24235cda3b21085b93ad77c9616224)
+and checks SHA-256 before loading. The network definition under
+`third_party/osnet` is from [deep-person-reid](https://github.com/KaiyangZhou/deep-person-reid/blob/master/torchreid/models/osnet.py)
+with the original MIT license. Cite Zhou et al., *Omni-Scale Feature Learning
+for Person Re-Identification*, ICCV 2019. This experiment uses MSMT17 rather
+than the initially proposed Market-1501 training set.
+
+```powershell
+.venv\Scripts\python.exe -m unittest -v test_b0 test_b1
+.venv\Scripts\python.exe run_b1.py --split tune
+.venv\Scripts\python.exe run_b1.py --split test
+.venv\Scripts\python.exe verify_b0.py runs/b1/test/all
+.venv\Scripts\python.exe check_replay.py
+.venv\Scripts\python.exe combine_b0.py runs/b1/test/all
+.venv\Scripts\python.exe compare_b01.py
+```
+
+Use `--device cpu` for CPU inference. B1 tune uses the 60-frame B0 smoke
+sequence. B1 test reads all seven B0 caches. Keep the defaults for reproduction.
+For each high-score detection, resize its RGB crop to 256 × 128 (H × W),
+apply ImageNet normalization, and L2-normalize the 512-dimensional descriptor.
+Only the first assignment changes. For IoU ≥ 0.10 with valid features, use
+`(1-w) * (1-IoU*score) + w * (1-cosine)/2` with fixed `--weight 0.25`.
+Other pairs retain B0 costs. The second pass and unconfirmed-track matching
+use stock ByteTrack. After matching, initialize new memories from the matched
+crop or update with a normalized EMA, `--alpha 0.1` for the new descriptor.
+Low-score detections do not write to memory. There is no occlusion gate or
+adaptive motion adjustment.
+
+The comparison script checks the per-sequence detection hashes and GT bytes.
+See [paired results](results/b0_b1/comparison.csv) and [side-by-side video](results/b0_b1/B0_vs_B1.mp4)
+with B0 on the left. Each method directory contains a full video, MOT tracks,
+configuration, and TrackEval outputs. The seven native-rate clips and the
+feature arrays are regenerated locally under `runs`. The source imagery comes
+from [MOT17](https://motchallenge.net/data/MOT17/). IDs are local to each
+method and sequence. Compare continuity within a panel, not numeric equality
+across panels.
