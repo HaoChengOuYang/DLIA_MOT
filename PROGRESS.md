@@ -28,5 +28,27 @@ MOT output had no duplicate IDs within frames. Re-evaluation reproduced the
 same metrics.csv hash. The playback compilation decoded to 3,213 frames at
 30 fps (107.1 s). Video rates describe playback, not inference throughput.
 
-Next comparison: reuse the cached detections under runs/b0/test/all/detections
-for B1. Select any association parameters on the separate tune split only.
+## B1 frozen OSNet x1.0 — 2026-12-14
+
+The model uses the author's MSMT17 combine-all checkpoint in place of
+Market-1501. The 60-frame tune run was a smoke test. A preliminary version
+using raw IoU was replaced before the test run to preserve B0 score fusion.
+The test used one fixed configuration (appearance 0.25, EMA update 0.10).
+Both methods used the same seven detection files and split-local GT.
+
+|Metric|B0|B1|B1 minus B0|
+|---|---:|---:|---:|
+|HOTA|45.9613|45.9745|+0.0132|
+|IDF1|53.5181|53.4269|−0.0912|
+|MOTA|40.5129|37.9908|−2.5221|
+|IDSW|697|707|+10|
+|FP|12186|14068|+1882|
+|FN|19265|18736|−529|
+|Frag|818|912|+94|
+
+HOTA was nearly unchanged. AssA rose from 47.761 to 48.513 while DetA
+fell from 45.168 to 44.541. The reduction in missed detections did not
+offset the increase in false positives. MOT17-04 had 10 fewer switches,
+while MOT17-02 had 21 more. The largest IDF1 decrease occurred on MOT17-05
+(57.07 to 47.66). These aggregate results do not establish an occlusion
+benefit. See [all sequences](results/b0_b1/comparison.csv).
