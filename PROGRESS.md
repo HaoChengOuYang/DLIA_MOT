@@ -114,3 +114,11 @@ B1 reproduced exactly. Gated B1 reduced FP but lost a little HOTA and
 IDF1. Gated P3 led all five reruns with 46.2820 HOTA, 54.4755 IDF1,
 40.6221 MOTA and 635 switches. See [analysis](results/association/REPORT.md).
 Earlier videos and tables document the original policy.
+
+## Optimized demos and MOT20 transfer — 2026-12-14
+
+Verified six optimized MOT17 videos at 3,213 frames each. All 21 tests
+passed. The five locked methods completed 8,931 MOT20 frames each.
+P2 led on HOTA and IDF1 and had the fewest switches. B0 led on MOTA.
+See the [transfer report](results/mot20/REPORT.md) and
+[optimized montage](results/association/videos/all.mp4).

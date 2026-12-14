@@ -7,13 +7,13 @@ from pathlib import Path
 import trackeval
 
 
-def evaluate(root, lengths, method="B0"):
+def evaluate(root, lengths, method="B0", benchmark="MOT17"):
     dataset = trackeval.datasets.MotChallenge2DBox({
         "GT_FOLDER": str(root / "gt"),
         "TRACKERS_FOLDER": str(root / "trackers"),
         "TRACKERS_TO_EVAL": [method],
         "SKIP_SPLIT_FOL": True,
-        "BENCHMARK": "MOT17",
+        "BENCHMARK": benchmark,
         "SEQ_INFO": lengths,
         "DO_PREPROC": True,
         "PRINT_CONFIG": False,

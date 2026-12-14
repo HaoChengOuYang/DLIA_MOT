@@ -266,3 +266,37 @@ verified wrong matches. The B0 audit counters are unused.
 See [results and limitations](results/association/REPORT.md), the
 [tune grid](results/association/tune.csv), [test summary](results/association/test.csv)
 and [per-sequence changes](results/association/changes.csv).
+
+## Locked demos and MOT20 transfer
+
+The [optimized MOT17 videos](results/association/videos) use the exact
+MOT text files from the association study. The synchronized montage places
+B0, B1 and P1 above P2, P3 and the score table. Labels are sequence-local
+IDs. Trails use up to 24 observations. Output is 30 fps for playback only.
+Rebuild from MOT17 images with `.venv\Scripts\python.exe demo_locked.py`.
+
+Download the [MOT20 archive](https://motchallenge.net/data/MOT20/) and
+extract the four labeled sequences under `data/raw/MOT20/train`.
+Use the B0 environment, the committed detector and the same OSNet checkpoint
+as B1. Run these commands in order from the repository root.
+
+```powershell
+.venv\Scripts\python.exe cache20.py
+.venv\Scripts\python.exe track20.py
+.venv\Scripts\python.exe evaluate20.py
+.venv\Scripts\python.exe coverage20.py
+```
+
+For concurrent processing, start `track20.py --wait` while the cache is
+being produced. Each 100-frame file is published only after writing finishes.
+One tracker instance per sequence retains state across chunks, including
+empty frames. All five workers check the same SHA-256 manifest. Start with
+an empty `runs/mot20/cache` if inputs or models change. The default cache
+command resumes completed chunks. No MOT20 frame is used for tuning.
+
+The [MOT20 results](results/mot20) include TrackEval's MOT20 pedestrian
+scores with preprocessing, sequence-level results, a cross-set table,
+the shared input manifest and a ZIP of the five MOT outputs. To replay
+evaluation from published tracks, unzip tracks.zip under
+`runs/mot20/trackers` and run evaluate20.py with the dataset in place.
+The manifest documents the inference inputs, not the source images.

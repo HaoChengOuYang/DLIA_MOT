@@ -1,0 +1,35 @@
+{
+  "device": "cuda:0",
+  "tracker": {
+    "tracker_type": "bytetrack",
+    "track_high_thresh": 0.25,
+    "track_low_thresh": 0.1,
+    "new_track_thresh": 0.25,
+    "track_buffer": 30,
+    "match_thresh": 0.8,
+    "fuse_score": true
+  },
+  "torch": "2.14.1+cu126",
+  "ultralytics": "8.4.237",
+  "weights_sha256": "4907e97c7ad6b55ed2efe171628b4dc68c255f278d9435738f0468e29762b623",
+  "imgsz": 640,
+  "conf": 0.1,
+  "iou": 0.7,
+  "classes": [
+    0
+  ],
+  "max_det": 300,
+  "weight": 0.25,
+  "alpha": 0.1,
+  "osnet_url": "https://huggingface.co/kaiyangzhou/osnet/resolve/a5c5cc037c24235cda3b21085b93ad77c9616224/osnet_x1_0_msmt17_combineall_256x128_amsgrad_ep150_stp60_lr0.0015_b64_fb10_softmax_labelsmooth_flip_jitter.pth",
+  "osnet_sha256": "48df972f72887b95cf3b43b3a07c3a7d2398381aea0f9cae64a7ef11d512b727",
+  "min_iou": 0.1,
+  "policy": "gated",
+  "lengths": {
+    "MOT20-02": 2782,
+    "MOT20-01": 429,
+    "MOT20-03": 2405,
+    "MOT20-05": 3315
+  },
+  "benchmark": "MOT20"
+}
