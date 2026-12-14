@@ -156,3 +156,47 @@ The one-step analysis replays consecutive GT boxes with known identity and
 identical KF history. It excludes warmup and evaluates against the next GT box.
 The state groups are heuristic estimates, not annotated actions. These errors
 do not measure end-to-end tracking or predict unseen abrupt changes.
+
+## PROP 2 — selective appearance memory
+
+Run after B0, B1 and P1. P2 inherits B1's constant-velocity KF, assignment
+costs, thresholds and lost buffer. It reads B0 detections with B1 embeddings.
+No P1 position corrections or new network inference are applied.
+
+```powershell
+.venv\Scripts\python.exe -m unittest -v test_b0 test_b1 test_motion test_p2
+.venv\Scripts\python.exe run_p2.py
+.venv\Scripts\python.exe run_p2.py --split test
+.venv\Scripts\python.exe verify_b0.py runs/p2/test/all
+.venv\Scripts\python.exe -c "from check_replay import check; check('P2'); check('B1', disable_protection=True)"
+.venv\Scripts\python.exe combine_b0.py runs/p2/test/all
+.venv\Scripts\python.exe compare_p2.py
+.venv\Scripts\python.exe eval_recovery.py
+```
+
+For detections scoring at least 0.25, estimate risk by the largest IoU with
+another such box. Overlap is symmetric and does not infer depth. Only after
+assignment, update the normalized appearance vector using the following rule.
+
+|Maximum IoU|Existing memory|No memory yet|
+|---|---|---|
+|Under 0.20|B1 EMA (0.10)|Initialize|
+|0.20 to below 0.45|slow (0.05)|defer|
+|0.45 or above|freeze (0)|defer|
+
+Low-score and missing detections never write to memory. Tracks without a
+template use the original spatial cost. Video labels show nonstandard writes.
+The [four-way video](results/p2/B0_B1_P1_P2.mp4) shows B0 and B1 above P1
+and P2. See [P2 video](results/p2/P2_MOT17.mp4), [paired metrics](results/p2/comparison.csv),
+[memory counts](results/p2/config.json) and [visibility analysis](results/p2/recovery.csv).
+
+The visibility analysis is a separate diagnostic. For each valid pedestrian
+GT ID, take consecutive high-visibility anchors (visibility ≥ 0.70) with
+an intervening value below 0.30 and no annotation gaps. Within each frame,
+maximize summed IoU by one-to-one assignment to valid pedestrian GT, discarding
+IoU below 0.50. Use the nearest match within five consecutive high-visibility
+frames on each side, including the anchors. Count missing-before first, then
+missing-after, then same or different ID. Percentages use all events.
+These are heuristic visibility dips, which can include truncation or camera
+motion. This diagnostic does not use TrackEval's temporal matching or
+distractor preprocessing. Event frame numbers are split-local.

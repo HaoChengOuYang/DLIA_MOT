@@ -81,6 +81,9 @@ class ReIDTracker(BYTETracker):
                 costs[i, valid] = (1-self.weight)*costs[i, valid] + self.weight*appearance
         return costs
 
+    def memory_rate(self, track):
+        return self.alpha
+
     def update(self, boxes, image):
         output = super().update(boxes, image)
         for track in self.tracked_stracks:
@@ -89,8 +92,11 @@ class ReIDTracker(BYTETracker):
             current = self.features[track.idx]
             if not np.any(current):
                 continue
+            rate = self.memory_rate(track)
+            if rate == 0:
+                continue
             old = self.memory.get(track.track_id, current)
-            mixed = (1-self.alpha)*old + self.alpha*current
+            mixed = (1-rate)*old + rate*current
             self.memory[track.track_id] = mixed / max(np.linalg.norm(mixed), 1e-12)
         live = {t.track_id for t in self.tracked_stracks + self.lost_stracks}
         self.memory = {k: v for k, v in self.memory.items() if k in live}

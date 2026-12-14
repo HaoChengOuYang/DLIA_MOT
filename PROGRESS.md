@@ -71,3 +71,26 @@ Nine tests passed. All seven P1 track files matched replay exactly.
 Disabling motion reproduced B1 on all sequences. Verified the seven native
 videos and both 3,213-frame compilations. The [comparison](results/p1/comparison.csv)
 reports P1 minus each baseline for each sequence and TrackEval's combined row.
+
+## P2 appearance protection — 2026-12-14
+
+|Method|HOTA|IDF1|MOTA|IDSW|FP|FN|Frag|Same ID after visibility dip|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|B0|45.9613|53.5181|40.5129|697|12186|19265|818|27/96|
+|B1|45.9745|53.4269|37.9908|707|14068|18736|912|31/96|
+|P1|45.8664|53.4065|38.0056|698|14049|18756|915|29/96|
+|P2|45.2965|53.2068|38.9105|696|13492|18826|883|27/96|
+
+The primary contrast is P2 versus B1. P2 reduced switches by 11, false
+positives by 576 and fragmentations by 29. It added 90 misses. HOTA fell
+by 0.6780 points and IDF1 by 0.2201. MOT17-10 saw 21 fewer switches while
+MOT17-02 saw eight more. These results do not establish improved identity
+recovery after occlusion. On the same 96 visibility dips, P2 had four fewer
+same-ID recoveries and four more different-ID outcomes than B1.
+
+Across eligible writes, P2 used the normal rule 26,376 times, slowed 6,868,
+froze 8,430 and deferred initialization 7,745 times. Future tuning should
+separately test delayed initialization on tune data. All four runs shared
+the same detections and GT. P1 and P2 reused identical B1 embedding files.
+See [per-sequence differences](results/p2/comparison.csv) and
+[event-level outcomes](results/p2/visibility_events.csv).
