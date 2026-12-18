@@ -218,3 +218,32 @@ class TrackerV2(ReIDTracker):
                     history[track.track_id] = hist
             self.history = history
         return output
+
+
+# --- ablation rows ------------------------------------------------------------------------
+VARIANTS = {
+    "B0": dict(reid=False),
+    "B1p": dict(),
+    "P1": dict(motion=True),
+    "B1p_CMC": dict(cmc=True),
+    "P1p": dict(cmc=True, motion=True),
+    "P2": dict(protection=True),
+    "B1p_refind": dict(refind=True),
+    "P2p": dict(protection=True, refind=True),
+    "B1p_CMC_refind": dict(cmc=True, refind=True),
+    "P3p": dict(cmc=True, motion=True, protection=True, refind=True),
+}
+DISPLAY = {"B0": "B0", "B1p": "B1′", "P1": "P1", "B1p_CMC": "B1′+CMC", "P1p": "P1′", "P2": "P2",
+           "B1p_refind": "B1′+refind", "P2p": "P2′", "B1p_CMC_refind": "B1′+CMC+refind", "P3p": "P3′"}
+
+
+def config_for(row, locks):
+    """TrackerConfig for an ablation row; locks holds track_high, new_track, tau_veto, tau_refind and rho."""
+    flags = dict(VARIANTS[row])
+    cfg = TrackerConfig(track_high=locks.get("track_high", .25), new_track=locks.get("new_track", .25), **{
+        k: v for k, v in flags.items() if k != "refind"})
+    if cfg.reid:
+        cfg.veto = locks.get("tau_veto")
+    if flags.get("refind"):
+        cfg.refind = RefindConfig(tau=locks["tau_refind"], rho=locks["rho"])
+    return cfg

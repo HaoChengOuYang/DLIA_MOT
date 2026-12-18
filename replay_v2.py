@@ -1,6 +1,7 @@
 """Replay v2 tracker rows over a v2 cache and score them with TrackEval.
 
   python replay_v2.py parity   # v2 core reproduces the locked association study byte for byte
+  python replay_v2.py f2|rho|gap --cache runs/v2/cache/old640/tune   # tune-only selection, in this order
 """
 import argparse
 import csv
@@ -14,7 +15,8 @@ from ultralytics.engine.results import Boxes
 from cache_v2 import MOT17, MOT20, load_split
 from eval_b0 import evaluate
 from run_b0 import prepare_gt
-from tracker_v2 import TrackerConfig, make_tracker
+from interpolate import interpolate_dir
+from tracker_v2 import TrackerConfig, config_for, make_tracker
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / "runs/v2/cache"
@@ -79,12 +81,78 @@ def parity():
     print("PARITY OK", *PARITY)
 
 
+F2_GRID = [(h, n) for h in (.25, .35, .45, .55) for n in (h, h + .1, h + .2) if n <= .75 + 1e-9]
+F2_GRID = [(round(h, 2), round(n, 2)) for h, n in F2_GRID]
+RHO_GRID = (1., 2., 3.)
+GAP_GRID = (10, 20)
+
+
+def choose(rows):
+    """Tie-break: HOTA, then IDF1, then fewer IDSW."""
+    return max(rows, key=lambda r: (r["HOTA"], r["IDF1"], -r["IDSW"]))
+
+
+def tag_of(cache):
+    return Path(cache).parent.name
+
+
+def locks_for(tag):
+    """Every lock written so far for this cache tag (F2, calibration, rho, gap)."""
+    folder = ROOT / "results/v2" / tag
+    locks = {}
+    for name in ("f2_locked.json", "calibration.json", "rho_locked.json", "gap_locked.json"):
+        if (folder / name).exists():
+            locks.update(json.loads((folder / name).read_text()))
+    return locks
+
+
+def save(tag, step, rows, best):
+    folder = ROOT / "results/v2" / tag
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / f"{step}_tune.csv").open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    (folder / f"{step}_locked.json").write_text(json.dumps(best, indent=2))
+    print("LOCK", step, json.dumps(best))
+
+
+def select(step, cache):
+    tag, locks = tag_of(cache), locks_for(tag_of(cache))
+    work = ROOT / "runs/v2/select" / tag / step
+    rows = []
+    if step == "f2":
+        for h, n in F2_GRID:
+            r = run(cache, "B0", config_for("B0", dict(track_high=h, new_track=n)), work / f"{h}_{n}", "tune")
+            rows.append(dict(track_high=h, new_track=n, **r))
+        best = choose(rows)
+        save(tag, step, rows, dict(track_high=best["track_high"], new_track=best["new_track"]))
+    elif step == "rho":
+        for rho in RHO_GRID:
+            cfg = config_for("B1p_refind", dict(locks, rho=rho))
+            rows.append(dict(rho=rho, **run(cache, "B1p_refind", cfg, work / str(rho), "tune")))
+        save(tag, step, rows, dict(rho=choose(rows)["rho"]))
+    else:
+        base = run(cache, "B0", config_for("B0", locks), work, "tune")
+        lengths = {name: len(seq.boxes) for name, seq in load_split(cache).items()}
+        rows.append(dict(gap=0, **base))
+        for g in GAP_GRID:
+            method = f"B0_G{g}"
+            interpolate_dir(work / "trackers/B0/data", work / "trackers" / method / "data", g)
+            rows.append(dict(gap=g, **evaluate(work, lengths, method)[-1]))
+        rows = [{k: v for k, v in r.items() if k not in ("DetA", "AssA", "refinds", "row")} for r in rows]
+        save(tag, step, rows, dict(gap=choose(rows[1:])["gap"], gain_hota=choose(rows[1:])["HOTA"] - rows[0]["HOTA"]))
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["parity"])
+    parser.add_argument("command", choices=["parity", "f2", "rho", "gap"])
+    parser.add_argument("--cache", type=Path, default=CACHE / "old640/tune")
     args = parser.parse_args()
     if args.command == "parity":
         parity()
+    else:
+        select(args.command, args.cache)
 
 
 if __name__ == "__main__":
