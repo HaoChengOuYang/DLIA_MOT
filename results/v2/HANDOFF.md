@@ -87,3 +87,18 @@ Weights:
 - `results/v2/detector/*`
 - `runs/v2/cache/new/`
 - `runs/v2/cache/control/`, if made.
+
+## 3. CMC caches (CPU only; can run any time, for example while training)
+
+```powershell
+.venv\Scripts\python.exe cmc.py --dataset MOT17 --split tune --out runs/v2/cmc/MOT17/tune
+.venv\Scripts\python.exe cmc.py --dataset MOT17 --split test --out runs/v2/cmc/MOT17/test
+.venv\Scripts\python.exe cmc.py --dataset MOT20 --split all --out runs/v2/cmc/MOT20/all
+```
+
+Pass check:
+- every line prints `median|t|`, `median|s-1|` and `fallbacks`;
+- on MOT17-02, -04 and -09 (fixed cameras), `median|t|` is below 1 px and `median|s-1|` is
+  below 0.002.
+
+**Send back:** the whole `runs/v2/cmc/` folder (small NPZ files), plus the printed lines.

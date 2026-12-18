@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from cmc import warp_xyah
 from motion import Motion
 from run_b0 import BYTETracker, IterableSimpleNamespace
 from run_b1 import ReIDTracker
@@ -74,6 +75,15 @@ class TrackerV2(ReIDTracker):
         self.risk = None
         self.warp = None
         self.refind_log = []
+
+    # --- A: camera-motion compensation after Kalman prediction, before stage 1 ------------
+    def _pre_first_associate(self, strack_pool, unconfirmed, img, results_high):
+        if self.cfg.cmc and self.warp is not None:
+            for track in [*strack_pool, *unconfirmed]:
+                track.mean, track.covariance = warp_xyah(track.mean, track.covariance, self.warp)
+            for hist in self.history.values():
+                if hasattr(hist, "warp"):
+                    hist.warp(self.warp)
 
     # --- first-stage costs: P1 offset, then B1 gated fusion, then F3 veto -----------------
     def first_costs(self, strack_pool, detections):
