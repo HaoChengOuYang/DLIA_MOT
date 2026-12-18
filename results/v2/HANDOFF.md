@@ -5,8 +5,9 @@ Each step ends with a pass check. Copy the listed outputs to the shared drive.
 
 ## 0. Files we need from your machine first (shared drive, no git)
 
-- `data/raw/MOT17/train/MOT17-{02,04,05,09,10,11,13}-FRCNN/`: the full folders. The
-  official server is very slow for us.
+- `data/raw/MOT17/train/MOT17-{02,04,05,09,10,11,13}-FRCNN/`: only `gt/gt.txt` and
+  `seqinfo.ini` from each folder, keeping the same layout. We do not download the
+  images. Image-based CPU jobs (the CMC cache, section 3) run on your machine.
 - `runs/b0/tune/all/` and `runs/b0/test/all/`: `detections/`, `gt/`, `lengths.json` and
   `config.json`.
 - `runs/b1/tune/all/` and `runs/b1/test/all/`: `embeddings/` and `config.json`.
