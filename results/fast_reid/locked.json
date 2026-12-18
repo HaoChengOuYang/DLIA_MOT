@@ -1,0 +1,24 @@
+{
+  "clear_iou": 0.6,
+  "refresh_stride": 10,
+  "tune_baseline_hota": 61.2377,
+  "tune_selected": {
+    "variant": "fast_cond",
+    "clear_iou": 0.6,
+    "refresh_stride": 10,
+    "HOTA": 61.2377,
+    "IDF1": 72.7363,
+    "MOTA": 59.4575,
+    "IDSW": 217,
+    "CLR_TP": 9648,
+    "CLR_FP": 2022,
+    "CLR_FN": 2813,
+    "Frag": 245,
+    "eligible_crops": 12435,
+    "extracted_crops": 9477,
+    "skipped_crops": 2958,
+    "skip_pct": 23.79,
+    "zero_reid_frames": 0,
+    "total_frames": 532
+  }
+}
