@@ -8,6 +8,8 @@ from collections import Counter
 from dataclasses import dataclass
 
 import numpy as np
+from scipy.optimize import linear_sum_assignment
+from ultralytics.trackers.basetrack import TrackState
 
 from cmc import warp_xyah
 from motion import Motion
@@ -75,6 +77,11 @@ class TrackerV2(ReIDTracker):
         self.risk = None
         self.warp = None
         self.refind_log = []
+        self.dormant = []   # lost beyond the stage-1 window, kept only for re-find (B)
+        self.last_box = {}  # track_id -> (cx, cy, h) of the last detection it was updated with
+        self.refind_frames = frames_for(cfg.fps, cfg.refind.seconds) if cfg.refind else 0
+        if cfg.refind:
+            self.max_frames_lost = frames_for(cfg.fps, cfg.refind.stage1_seconds)
 
     # --- A: camera-motion compensation after Kalman prediction, before stage 1 ------------
     def _pre_first_associate(self, strack_pool, unconfirmed, img, results_high):
@@ -84,6 +91,66 @@ class TrackerV2(ReIDTracker):
             for hist in self.history.values():
                 if hasattr(hist, "warp"):
                     hist.warp(self.warp)
+            A, t = self.warp[:, :2], self.warp[:, 2]
+            s = float(np.linalg.norm(A[:, 0]))
+            self.last_box = {k: np.array([*(A @ v[:2] + t), v[2] * s]) for k, v in self.last_box.items()}
+
+    # --- B: lost tracks past the stage-1 window wait in `dormant` instead of being removed -
+    def _remove_stale_lost(self, removed):
+        if not self.cfg.refind:
+            return super()._remove_stale_lost(removed)
+        for track in self.lost_stracks:
+            if self.frame_id - track.end_frame > self.max_frames_lost:
+                self.dormant.append(track)
+        self.lost_stracks = [t for t in self.lost_stracks if t not in self.dormant]
+        for track in self.dormant:
+            if self.frame_id - track.end_frame > self.refind_frames:
+                track.mark_removed()
+                removed.append(track)
+        self.dormant = [t for t in self.dormant if t.state != TrackState.Removed]
+
+    # --- B: appearance-led re-find of lost tracks, before unconfirmed/new-track handling --
+    def _post_first_association(self, strack_pool, detections, u_track, u_detection, activated, refind):
+        rc = self.cfg.refind
+        if not rc or not len(u_detection):
+            return u_track, u_detection
+        cands = [t for t in self.lost_stracks if t.state == TrackState.Lost] + self.dormant
+        cands = [t for t in cands if t.track_id in self.memory and t.track_id in self.last_box]
+        dets = [detections[j] for j in u_detection]
+        if not cands:
+            return u_track, u_detection
+        feats = self.features[[d.idx for d in dets]]
+        dist = np.full((len(cands), len(dets)), np.inf)
+        for i, track in enumerate(cands):
+            cx, cy, h = self.last_box[track.track_id]
+            app = 1 - feats @ self.memory[track.track_id]
+            for j, det in enumerate(dets):
+                if not np.any(feats[j]) or app[j] > rc.tau:
+                    continue
+                x, y, _, hd = det.xywh
+                if np.hypot(x - cx, y - cy) <= rc.rho * h and rc.height_lo <= hd / h <= rc.height_hi:
+                    dist[i, j] = app[j]
+        for j in range(len(dets)):
+            ranked = np.sort(dist[np.isfinite(dist[:, j]), j])
+            if len(ranked) >= 2 and ranked[1] - ranked[0] < rc.margin:
+                dist[:, j] = np.inf
+                self.counts["refind_ambiguous"] += 1
+        if not np.isfinite(dist).any():
+            return u_track, u_detection
+        rows, cols = linear_sum_assignment(np.where(np.isfinite(dist), dist, 1e6))
+        used = set()
+        for i, j in zip(rows, cols):
+            if not np.isfinite(dist[i, j]):
+                continue
+            track = cands[i]
+            self._apply_match(track, dets[j], activated, refind)
+            self.refind_log.append((self.frame_id, track.track_id))
+            used.add(j)
+            if track in self.dormant:
+                self.dormant.remove(track)
+            elif track in strack_pool:
+                u_track = [k for k in u_track if strack_pool[k] is not track]
+        return u_track, [u for k, u in enumerate(u_detection) if k not in used]
 
     # --- first-stage costs: P1 offset, then B1 gated fusion, then F3 veto -----------------
     def first_costs(self, strack_pool, detections):
@@ -130,7 +197,17 @@ class TrackerV2(ReIDTracker):
     def update(self, boxes, image):
         if self.cfg.protection:
             self.risk = overlap_risk(boxes, self.args.track_high_thresh)
+        before = dict(self.memory) if self.cfg.refind else {}
         output = super().update(boxes, image)
+        for track in self.dormant:  # ReIDTracker prunes memory to tracked + lost; dormant tracks keep theirs
+            if track.track_id in before:
+                self.memory.setdefault(track.track_id, before[track.track_id])
+        for track in self.tracked_stracks:
+            if track.frame_id == self.frame_id:
+                x, y, _, h = boxes.xywh[track.idx]
+                self.last_box[track.track_id] = np.array([x, y, h], float)
+        live = {t.track_id for t in self.tracked_stracks + self.lost_stracks + self.dormant}
+        self.last_box = {k: v for k, v in self.last_box.items() if k in live}
         if self.cfg.motion:
             history = {}
             for track in self.tracked_stracks:
