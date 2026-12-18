@@ -4,7 +4,8 @@ import numpy as np
 
 
 class Motion:
-    def __init__(self):
+    def __init__(self, fps=30):
+        self.scale = 30 / fps  # per-frame constants below are defined at 30 fps
         self.samples = deque(maxlen=7)
         self.previous = self.state = "warmup"
         self.frame = None
@@ -23,13 +24,14 @@ class Motion:
         before, self.velocity = np.diff(data[::3, :2], axis=0) / 3
         self.acceleration = (self.velocity - before) / 3
         u, v = np.linalg.norm([before, self.velocity], axis=1) / self.height
-        if v < .005:
+        k = self.scale
+        if v < .005*k:
             candidate = "stop"
-        elif u > .007 and v > .007 and before @ self.velocity < .819152 * u * v * self.height**2:
+        elif u > .007*k and v > .007*k and before @ self.velocity < .819152 * u * v * self.height**2:
             candidate = "turn"
-        elif v-u > max(.004, .25*u):
+        elif v-u > max(.004*k, .25*u):
             candidate = "accel"
-        elif u-v > max(.004, .25*u):
+        elif u-v > max(.004*k, .25*u):
             candidate = "decel"
         else:
             candidate = "move"
@@ -50,4 +52,14 @@ class Motion:
             if target @ self.velocity < 0:
                 target = np.zeros(2)
         shift = .6 * (target - kf_velocity)
-        return shift * min(1., .025*self.height / max(1e-9, np.linalg.norm(shift)))
+        return shift * min(1., .025*self.scale*self.height / max(1e-9, np.linalg.norm(shift)))
+
+    def warp(self, H):
+        """Map the stored history into the next frame's coordinates (2x3 camera-motion transform)."""
+        A, t = H[:, :2], H[:, 2]
+        s = float(np.linalg.norm(A[:, 0]))
+        self.samples = deque([(*(A @ (x, y) + t), h * s) for x, y, h in self.samples], maxlen=7)
+        if hasattr(self, "velocity"):
+            self.velocity = A @ self.velocity
+            self.acceleration = A @ self.acceleration
+            self.height *= s

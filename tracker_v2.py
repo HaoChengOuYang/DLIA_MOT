@@ -135,7 +135,7 @@ class TrackerV2(ReIDTracker):
             history = {}
             for track in self.tracked_stracks:
                 if track.frame_id == self.frame_id:
-                    hist = self.history.get(track.track_id) or Motion()
+                    hist = self.history.get(track.track_id) or Motion(self.cfg.fps)
                     x, y, _, h = boxes.xywh[track.idx]
                     hist.observe(self.frame_id, (x, y), h)
                     history[track.track_id] = hist
