@@ -1,0 +1,3 @@
+case,sequence,gt_id,before_local,after_local,B0,B1,P1,P2,P3,first_source_frame,last_source_frame,video_frames,fps
+retained_id,MOT17-05-FRCNN,128,62,102,same,different,different,different,same,466,534,69,14
+changed_id,MOT17-05-FRCNN,89,354,362,different,different,different,different,different,758,794,37,14
