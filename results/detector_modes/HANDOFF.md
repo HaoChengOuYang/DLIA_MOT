@@ -1,28 +1,37 @@
-# Handoff · locked detector comparison
+# Handoff · locked detector comparison (COMPLETED)
 
-MOT17 TrackEval is complete for all six combinations across the full 2,659-frame test split. MOT20 is partially processed. Matched FPS and peak GPU memory measurements for the three detector modes are pending. No jobs were active at handoff.
+All handoff items are now complete: MOT17 TrackEval (2,659 frames), MOT20 TrackEval (8,931 frames), and the matched 6-arm MOT17 FPS and peak GPU memory benchmark (3 repeats × 240 frames = 720 frames/arm) have all finished and passed verification. Phase 5 remains paused.
 
-| Detector | Tracker | HOTA | IDF1 | MOTA | IDSW |
-|---|---|---:|---:|---:|---:|
-| 640 | B0 | 45.9613 | 53.5181 | 40.5129 | 697 |
-| 640 | P3 | 46.2820 | 54.4755 | 40.6221 | 635 |
-| 960 | B0 | 49.0884 | 58.1063 | 45.4258 | 584 |
-| 960 | P3 | 49.0708 | 57.8637 | 45.4424 | 548 |
-| 640 + 960 | B0 | 49.2121 | 58.1242 | 43.9177 | 607 |
-| 640 + 960 | P3 | 49.2459 | 58.0233 | 43.7919 | 576 |
+See [REPORT.md](REPORT.md) for the full comparison, stage-level latency breakdown, and recommendation.
 
-P3 at 960 has the highest MOTA and fewest switches. P3 with fusion has the highest HOTA. Make the final recommendation after comparing MOT20 and timing. The [MOT17 per-sequence table](MOT17/sequence_metrics.csv) and [42 verified track files](MOT17/tracks.zip) are ready. The replay reproduced the archived 640 tracks and metrics for both methods.
+## Summary of outputs
 
-## Resume
+- **Full report & recommendation**: [REPORT.md](REPORT.md)
+- **MOT17**: [sequence_metrics.csv](MOT17/sequence_metrics.csv), [tracks.zip](MOT17/tracks.zip) (42 verified track files), [global960_cache_sha256.json](MOT17/global960_cache_sha256.json)
+- **MOT20**: [sequence_metrics.csv](MOT20/sequence_metrics.csv), [tracks.zip](MOT20/tracks.zip) (24 verified track files), [global960_cache_sha256.json](MOT20/global960_cache_sha256.json)
+- **Matched speed & VRAM**: [performance/summary.csv](performance/summary.csv) and 18 independent-process CSVs in [performance/](performance/)
 
-The local checkout has 20 complete 100-frame 960 chunks for MOT20-02, covering source frames 1–2,000, under `runs/detector_modes/MOT20/960`. Both cache and replay logs reached frame 2,000. The other MOT20 sequences and final TrackEval are pending. The intermediate replay files use `.part` until a full sequence finishes.
+## Quick combined overview
 
-Run from the repository with the CUDA environment, existing MOT20 frames, original 640 caches, split GT, and frozen YOLO and OSNet weights. The cache command checks and skips complete chunks. The replay command reconstructs each sequence from frame 1 to restore tracker state, using the validated 640 / 960 caches. The fused arm applies union NMS at 0.55 and carries each selected box's appearance vector. B0 and P3 retain the prior locked settings.
+| Detector | Tracker | MOT17 HOTA | MOT17 MOTA | MOT17 IDSW | MOT20 HOTA | MOT20 MOTA | FPS | Mean ms | P95 ms | Peak Alloc MiB |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `global640` | B0 | 45.9613 | 40.5129 | 697 | 17.8034 | 16.8637 | 20.167 | 49.586 | 63.839 | 99.71 |
+| `global640` | P3 | 46.2820 | 40.6221 | 635 | 17.9453 | 16.8550 | 3.387 | 295.240 | 2031.387 | 672.69 |
+| `global960` | B0 | 49.0884 | 45.4258 | 584 | 20.5171 | 19.7680 | 16.935 | 59.049 | 77.117 | 141.30 |
+| `global960` | P3 | 49.0708 | **45.4424** | **548** | 20.4717 | 19.7695 | 3.699 | 270.351 | 1934.753 | 648.26 |
+| `multiscale` | B0 | 49.2121 | 43.9177 | 607 | 21.4610 | 21.7042 | 11.213 | 89.186 | 105.965 | 141.20 |
+| `multiscale` | P3 | **49.2459** | 43.7919 | 576 | **21.7115** | **21.7322** | 3.256 | 307.116 | 2022.825 | 636.01 |
+
+**Recommendation**: Keep `multiscale` (640 + 960, NMS 0.55) for `P3` (best MOT17 HOTA and best MOT20 across all sequences, with only −12.0% FPS vs `global960 P3` because OSNet dominates); keep `global960` for `B0` or when MOT17 MOTA / speed is prioritized.
+
+## Reproduction commands
 
 ```powershell
+# MOT20 cache, replay, and TrackEval (already completed)
 .venv/Scripts/python -u detector_modes.py cache --dataset MOT20
 .venv/Scripts/python -u detector_modes.py replay --dataset MOT20
 .venv/Scripts/python -u detector_modes.py evaluate --dataset MOT20
-```
 
-For speed and memory, extend `benchmark_tracking.py` or build an equivalent independent-process benchmark. Use identical MOT17 input windows, warmup, hardware and frame order for all six runs. For the fused arm, execute both YOLO passes and NMS inside the measured interval. Time the full disk-to-tracks pipeline, synchronize CUDA at model boundaries, and report FPS, mean/P95 latency, and peak allocated/reserved GPU memory. Cache replay speeds and earlier detector-only timings cannot fill these cells. Add the comparison and recommendation to the existing PR when complete. Phase 5 remains paused.
+# Matched 6-arm MOT17 FPS and peak VRAM benchmark (already completed)
+powershell -ExecutionPolicy Bypass -File run_detector_mode_benchmark.ps1
+```
