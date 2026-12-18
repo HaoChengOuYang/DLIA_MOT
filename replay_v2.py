@@ -6,6 +6,7 @@
 import argparse
 import csv
 import json
+import shutil
 from dataclasses import replace
 from pathlib import Path
 
@@ -16,10 +17,11 @@ from cache_v2 import MOT17, MOT20, load_split
 from eval_b0 import evaluate
 from run_b0 import prepare_gt
 from interpolate import interpolate_dir
-from tracker_v2 import TrackerConfig, config_for, make_tracker
+from tracker_v2 import DISPLAY, TrackerConfig, config_for, make_tracker
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / "runs/v2/cache"
+RESULTS = ROOT / "results/v2"
 
 
 def mot_line(frame, x, y, r, b, tid, score):
@@ -55,6 +57,7 @@ def run(cache_dir, row, cfg, out, split, cmc_dir=None, force_fps=None):
     with (out / "refind.csv").open("w", newline="") as f:
         csv.writer(f).writerows([("sequence", "frame", "track_id"), *refinds])
     lengths = {name: len(seq.boxes) for name, seq in data.items()}
+    (out / "lengths.json").write_text(json.dumps(lengths))
     combined = evaluate(out, lengths, row, benchmark)[-1]
     keys, values = (out / "evaluation" / row / "pedestrian_summary.txt").read_text().splitlines()
     extra = dict(zip(keys.split(), values.split()))
@@ -98,7 +101,7 @@ def tag_of(cache):
 
 def locks_for(tag):
     """Every lock written so far for this cache tag (F2, calibration, rho, gap)."""
-    folder = ROOT / "results/v2" / tag
+    folder = RESULTS / tag
     locks = {}
     for name in ("f2_locked.json", "calibration.json", "rho_locked.json", "gap_locked.json"):
         if (folder / name).exists():
@@ -107,7 +110,7 @@ def locks_for(tag):
 
 
 def save(tag, step, rows, best):
-    folder = ROOT / "results/v2" / tag
+    folder = RESULTS / tag
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / f"{step}_tune.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -144,13 +147,53 @@ def select(step, cache):
         save(tag, step, rows, dict(gap=choose(rows[1:])["gap"], gain_hota=choose(rows[1:])["HOTA"] - rows[0]["HOTA"]))
 
 
+def final(cache, tag, rows, locks=None, offline=False, cmc_dir=None):
+    """Run-once test rows into results/v2/{tag}/{row}/ (never overwritten) and write table.csv."""
+    cache = Path(cache)
+    locks = locks_for(tag) if locks is None else locks
+    folder = RESULTS / tag
+    for row in rows:
+        if (folder / row).exists():
+            raise FileExistsError(folder / row)
+    results = []
+    for row in rows:
+        out = folder / row
+        r = run(cache, row, config_for(row, locks), out, cache.name, cmc_dir=cmc_dir)
+        shutil.copytree(out / "trackers" / row / "data", out / "tracks")
+        results.append(dict(r, row=DISPLAY[row]))
+        if offline and row in ("B0", "P3p"):
+            method = f"{row}_interp"
+            interpolate_dir(out / "trackers" / row / "data", out / "trackers" / method / "data", locks["gap"])
+            lengths = json.loads((out / "lengths.json").read_text())
+            results.append(dict(evaluate(out, lengths, method)[-1], row=f"{DISPLAY[row]} + interp (offline)"))
+    with (folder / "table.csv").open("a" if (folder / "table.csv").exists() else "w", newline="",
+                                     encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=["row", "HOTA", "DetA", "AssA", "IDF1", "MOTA", "IDSW", "CLR_FP",
+                                               "CLR_FN", "Frag", "refinds"], extrasaction="ignore")
+        if f.tell() == 0:
+            writer.writeheader()
+        writer.writerows(results)
+    (folder / "locks_used.json").write_text(json.dumps(locks, indent=2))
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["parity", "f2", "rho", "gap"])
+    parser.add_argument("command", choices=["parity", "f2", "rho", "gap", "final", "mot20"])
     parser.add_argument("--cache", type=Path, default=CACHE / "old640/tune")
+    parser.add_argument("--tag")
+    parser.add_argument("--rows", nargs="+")
+    parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--cmc", type=Path)
+    parser.add_argument("--locks-from", default="new", help="mot20: the MOT17 tag whose locks are reused")
     args = parser.parse_args()
     if args.command == "parity":
         parity()
+    elif args.command == "final":
+        final(args.cache, args.tag, args.rows, offline=args.offline, cmc_dir=args.cmc)
+    elif args.command == "mot20":
+        final(args.cache, args.tag or "mot20", ["B0", "P3p"], locks=locks_for(args.locks_from),
+              cmc_dir=args.cmc or CACHE.parent / "cmc/MOT20/all")
     else:
         select(args.command, args.cache)
 

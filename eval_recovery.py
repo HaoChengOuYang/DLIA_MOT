@@ -60,9 +60,8 @@ def outcome(ids, tid, vis, before, after):
     return "same" if old == new else "different"
 
 
-def main(methods=METHODS, out=OUT, track_root=None):
+def main(methods=METHODS, out=OUT, track_root=None, root=Path("runs/b0/test/all")):
     out.mkdir(exist_ok=True, parents=True)
-    root = Path("runs/b0/test/all")
     rows = []
     totals = defaultdict(Counter)
     for seq in json.loads((root / "lengths.json").read_text()):
