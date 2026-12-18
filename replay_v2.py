@@ -17,7 +17,7 @@ from cache_v2 import MOT17, MOT20, load_split
 from eval_b0 import evaluate
 from run_b0 import prepare_gt
 from interpolate import interpolate_dir
-from tracker_v2 import DISPLAY, TrackerConfig, config_for, make_tracker
+from tracker_v2 import DISPLAY, VARIANTS, TrackerConfig, config_for, make_tracker
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / "runs/v2/cache"
@@ -120,7 +120,14 @@ def save(tag, step, rows, best):
     print("LOCK", step, json.dumps(best))
 
 
+def require_tune(cache):
+    """Selection and calibration may only ever read the tune half (spec anti-goal: selecting on test)."""
+    if Path(cache).name != "tune":
+        raise ValueError(f"selection/calibration must use a tune cache, got {cache}")
+
+
 def select(step, cache):
+    require_tune(cache)
     tag, locks = tag_of(cache), locks_for(tag_of(cache))
     work = ROOT / "runs/v2/select" / tag / step
     rows = []
@@ -129,12 +136,12 @@ def select(step, cache):
             r = run(cache, "B0", config_for("B0", dict(track_high=h, new_track=n)), work / f"{h}_{n}", "tune")
             rows.append(dict(track_high=h, new_track=n, **r))
         best = choose(rows)
-        save(tag, step, rows, dict(track_high=best["track_high"], new_track=best["new_track"]))
+        save(tag, step, rows, dict(track_high=best["track_high"], new_track=best["new_track"], f2_source=str(cache)))
     elif step == "rho":
         for rho in RHO_GRID:
             cfg = config_for("B1p_refind", dict(locks, rho=rho))
             rows.append(dict(rho=rho, **run(cache, "B1p_refind", cfg, work / str(rho), "tune")))
-        save(tag, step, rows, dict(rho=choose(rows)["rho"]))
+        save(tag, step, rows, dict(rho=choose(rows)["rho"], rho_source=str(cache)))
     else:
         base = run(cache, "B0", config_for("B0", locks), work, "tune")
         lengths = {name: len(seq.boxes) for name, seq in load_split(cache).items()}
@@ -144,36 +151,81 @@ def select(step, cache):
             interpolate_dir(work / "trackers/B0/data", work / "trackers" / method / "data", g)
             rows.append(dict(gap=g, **evaluate(work, lengths, method)[-1]))
         rows = [{k: v for k, v in r.items() if k not in ("DetA", "AssA", "refinds", "row")} for r in rows]
-        save(tag, step, rows, dict(gap=choose(rows[1:])["gap"], gain_hota=choose(rows[1:])["HOTA"] - rows[0]["HOTA"]))
+        save(tag, step, rows, dict(gap=choose(rows[1:])["gap"], gain_hota=choose(rows[1:])["HOTA"] - rows[0]["HOTA"],
+                                   gap_source=str(cache)))
 
 
-def final(cache, tag, rows, locks=None, offline=False, cmc_dir=None):
-    """Run-once test rows into results/v2/{tag}/{row}/ (never overwritten) and write table.csv."""
-    cache = Path(cache)
-    locks = locks_for(tag) if locks is None else locks
+TABLE_FIELDS = ["row", "HOTA", "DetA", "AssA", "IDF1", "MOTA", "IDSW", "CLR_FP", "CLR_FN", "Frag", "refinds"]
+
+
+def preflight(cache, tag, rows, locks, offline, cmc_dir):
+    """Every check that can fail runs before any run-once folder is created."""
     folder = RESULTS / tag
+    targets = [*rows, *(f"{r}_interp" for r in rows if offline and r in ("B0", "P3p"))]
+    for name in targets:
+        if (folder / name).exists():
+            raise FileExistsError(folder / name)
+    need = {"track_high", "new_track"}
     for row in rows:
-        if (folder / row).exists():
-            raise FileExistsError(folder / row)
+        flags = VARIANTS[row]
+        if flags.get("reid", True):
+            need.add("tau_veto")
+        if flags.get("refind"):
+            need |= {"tau_refind", "rho"}
+    if offline:
+        need.add("gap")
+    missing = sorted(k for k in need if locks.get(k) is None)
+    if missing:
+        raise ValueError(f"missing locks for {tag}: {missing}")
+    configs = {row: config_for(row, locks) for row in rows}
+    data = load_split(cache)
+    benchmark = "MOT20" if next(iter(data)).startswith("MOT20") else "MOT17"
+    if any(cfg.cmc for cfg in configs.values()):
+        folder_cmc = Path(cmc_dir or CACHE.parent / "cmc" / benchmark / Path(cache).name)
+        for name, seq in data.items():
+            path = folder_cmc / f"{name}.npz"
+            if not path.exists():
+                raise FileNotFoundError(path)
+            with np.load(path) as z:
+                if len(z["H"]) != len(seq.boxes):
+                    raise ValueError(f"CMC length mismatch: {path}")
+    return configs
+
+
+def append_table(folder, results):
+    path = folder / "table.csv"
+    new = not path.exists()
+    with path.open("a", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=TABLE_FIELDS, extrasaction="ignore")
+        if new:
+            writer.writeheader()
+        writer.writerows(results)
+
+
+def final(cache, tag, rows, locks=None, offline=False, cmc_dir=None, locks_from=None):
+    """Run-once test rows into results/v2/{tag}/{row}/ (never overwritten); append each to table.csv as it finishes."""
+    cache = Path(cache)
+    locks = locks_for(locks_from or tag) if locks is None else locks
+    configs = preflight(cache, tag, rows, locks, offline, cmc_dir)
+    folder = RESULTS / tag
+    folder.mkdir(parents=True, exist_ok=True)
     results = []
     for row in rows:
         out = folder / row
-        r = run(cache, row, config_for(row, locks), out, cache.name, cmc_dir=cmc_dir)
+        r = run(cache, row, configs[row], out, cache.name, cmc_dir=cmc_dir)
         shutil.copytree(out / "trackers" / row / "data", out / "tracks")
-        results.append(dict(r, row=DISPLAY[row]))
+        (out / "locks_used.json").write_text(json.dumps(dict(locks, locks_from=locks_from or tag), indent=2))
+        done = [dict(r, row=DISPLAY[row])]
         if offline and row in ("B0", "P3p"):
-            method = f"{row}_interp"
-            interpolate_dir(out / "trackers" / row / "data", out / "trackers" / method / "data", locks["gap"])
+            method, side = f"{row}_interp", folder / f"{row}_interp"
+            shutil.copytree(out / "gt", side / "gt")
+            interpolate_dir(out / "trackers" / row / "data", side / "trackers" / method / "data", locks["gap"])
+            shutil.copytree(side / "trackers" / method / "data", side / "tracks")
             lengths = json.loads((out / "lengths.json").read_text())
-            results.append(dict(evaluate(out, lengths, method)[-1], row=f"{DISPLAY[row]} + interp (offline)"))
-    with (folder / "table.csv").open("a" if (folder / "table.csv").exists() else "w", newline="",
-                                     encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=["row", "HOTA", "DetA", "AssA", "IDF1", "MOTA", "IDSW", "CLR_FP",
-                                               "CLR_FN", "Frag", "refinds"], extrasaction="ignore")
-        if f.tell() == 0:
-            writer.writeheader()
-        writer.writerows(results)
-    (folder / "locks_used.json").write_text(json.dumps(locks, indent=2))
+            (side / "lengths.json").write_text(json.dumps(lengths))
+            done.append(dict(evaluate(side, lengths, method)[-1], row=f"{DISPLAY[row]} + interp (offline)"))
+        append_table(folder, done)
+        results += done
     return results
 
 
@@ -185,14 +237,14 @@ def main():
     parser.add_argument("--rows", nargs="+")
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--cmc", type=Path)
-    parser.add_argument("--locks-from", default="new", help="mot20: the MOT17 tag whose locks are reused")
+    parser.add_argument("--locks-from", help="tag whose tune locks are used (final: default --tag; mot20: default new)")
     args = parser.parse_args()
     if args.command == "parity":
         parity()
     elif args.command == "final":
-        final(args.cache, args.tag, args.rows, offline=args.offline, cmc_dir=args.cmc)
+        final(args.cache, args.tag, args.rows, offline=args.offline, cmc_dir=args.cmc, locks_from=args.locks_from)
     elif args.command == "mot20":
-        final(args.cache, args.tag or "mot20", ["B0", "P3p"], locks=locks_for(args.locks_from),
+        final(args.cache, args.tag or "mot20", ["B0", "P3p"], locks_from=args.locks_from or "new",
               cmc_dir=args.cmc or CACHE.parent / "cmc/MOT20/all")
     else:
         select(args.command, args.cache)

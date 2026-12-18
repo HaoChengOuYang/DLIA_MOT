@@ -25,7 +25,10 @@ def write(path, lines):
     path.write_text("\n".join(lines) + "\n")
 
 
-def synthetic_cache(folder, names=("MOT17-02-FRCNN",), n=12):
+LOCKS = dict(track_high=.25, new_track=.25, tau_veto=.5, tau_refind=.3, rho=2., gap=10)
+
+
+def synthetic_cache(folder, names=("MOT17-02-FRCNN",), n=12, missing=()):
     raw = folder / "raw"
     seqs = {}
     rng = np.random.default_rng(0)
@@ -33,10 +36,12 @@ def synthetic_cache(folder, names=("MOT17-02-FRCNN",), n=12):
         write(raw / name / "gt/gt.txt", [gt_line(t, p, 100 * p + t) for t in range(1, n + 1) for p in (1, 2)])
         boxes = [np.array([[100 * p + t, 50, 100 * p + t + 40, 150, .9, 0] for p in (1, 2)], np.float32)
                  for t in range(1, n + 1)]
+        for t in missing:  # person 1 undetected in these frames
+            boxes[t - 1] = boxes[t - 1][1:]
         feats = []
-        for _ in boxes:
+        for box in boxes:
             f = rng.normal(size=(2, 512)) + 5 * np.eye(2, 512)
-            feats.append((f / np.linalg.norm(f, axis=1, keepdims=True)).astype(np.float32))
+            feats.append((f / np.linalg.norm(f, axis=1, keepdims=True)).astype(np.float32)[2 - len(box):])
         seqs[name] = SequenceData(name, 30, 1, boxes, feats)
         save_sequence(folder / "cache", seqs[name])
     write_manifest(folder / "cache", seqs, {"source": "unit"})
@@ -49,14 +54,53 @@ class FinalTest(unittest.TestCase):
             tmp = Path(tmp)
             raw = synthetic_cache(tmp)
             with mock.patch.object(replay_v2, "MOT17", raw), mock.patch.object(replay_v2, "RESULTS", tmp / "results"):
-                replay_v2.final(tmp / "cache", "unit", ["B0", "B1p"], locks={})
+                replay_v2.final(tmp / "cache", "unit", ["B0", "B1p"], locks=LOCKS)
                 table = list(csv.DictReader((tmp / "results/unit/table.csv").open(encoding="utf-8")))
                 self.assertEqual([r["row"] for r in table], ["B0", "B1′"])
                 self.assertTrue((tmp / "results/unit/B1p/tracks/MOT17-02-FRCNN.txt").exists())
                 self.assertEqual(json.loads((tmp / "results/unit/B1p/lengths.json").read_text()),
                                  {"MOT17-02-FRCNN": 12})
                 with self.assertRaises(FileExistsError):
-                    replay_v2.final(tmp / "cache", "unit", ["B1p"], locks={})
+                    replay_v2.final(tmp / "cache", "unit", ["B1p"], locks=LOCKS)
+
+    def patched(self, tmp, raw):
+        return mock.patch.multiple(replay_v2, MOT17=raw, RESULTS=tmp / "results")
+
+    def test_offline_keeps_online_metrics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            raw = synthetic_cache(tmp, missing=(5, 6, 7))
+            with self.patched(tmp, raw):
+                table = replay_v2.final(tmp / "cache", "unit", ["B0"], locks=LOCKS, offline=True)
+            online = list(csv.DictReader((tmp / "results/unit/B0/metrics.csv").open()))[-1]
+            self.assertEqual(int(online["CLR_FN"]), table[0]["CLR_FN"])
+            self.assertGreater(table[0]["CLR_FN"], table[1]["CLR_FN"])
+            offline = list(csv.DictReader((tmp / "results/unit/B0_interp/metrics.csv").open()))[-1]
+            self.assertEqual(int(offline["CLR_FN"]), table[1]["CLR_FN"])
+
+    def test_final_preflight_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            raw = synthetic_cache(tmp)
+            bad = [(["B0", "B1p"], {k: v for k, v in LOCKS.items() if k != "tau_veto"}, {}),
+                   (["B0", "P3p"], {k: v for k, v in LOCKS.items() if k != "rho"}, {}),
+                   (["B0"], {k: v for k, v in LOCKS.items() if k != "gap"}, dict(offline=True)),
+                   (["B0", "B1p_CMC"], LOCKS, dict(cmc_dir=tmp / "no_cmc"))]
+            with self.patched(tmp, raw):
+                for rows, locks, extra in bad:
+                    with self.subTest(rows=rows, extra=extra):
+                        with self.assertRaises((ValueError, FileNotFoundError)):
+                            replay_v2.final(tmp / "cache", "unit", rows, locks=locks, **extra)
+                        self.assertFalse((tmp / "results/unit").exists())
+
+    def test_selection_refuses_test_split(self):
+        import calibrate
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "new" / "test"
+            with self.assertRaises(ValueError):
+                replay_v2.select("f2", cache)
+            with self.assertRaises(ValueError):
+                calibrate.calibrate_cache(cache)
 
 
 class DiagnosticsTest(unittest.TestCase):

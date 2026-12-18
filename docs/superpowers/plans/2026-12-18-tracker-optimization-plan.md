@@ -610,7 +610,7 @@ git commit -m "docs: add v2 optimization design and plan"
   FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run the tests.** Expected: PASS. Then do a dry run on tune only:
-  `final --cache runs/v2/cache/old640/tune --tag dry_tune --rows B0 B1p P3p` completes and
+  `final --cache runs/v2/cache/old640/tune --tag dry_tune --locks-from old640 --rows B0 B1p P3p` completes and
   the diagnostics run.
 - [ ] **Step 5: Commit** with `git commit -m "feat(v2): run-once final tables and diagnostics"`.
 

@@ -1,6 +1,6 @@
 """Tune-only calibration of the appearance thresholds tau_veto (F3) and tau_refind (B).
 
-  python calibrate.py --cache runs/v2/cache/old640/tune --tag old640
+  python calibrate.py --cache runs/v2/cache/old640/tune   # writes results/v2/old640/calibration.json
 Pairs come from tune detections matched to GT (Hungarian, IoU >= 0.5, class 1 flag 1), compared against each
 identity's EMA memory (alpha 0.10, as in the tracker). Distances are cosine distances 1 - cos.
 """
@@ -71,22 +71,29 @@ def gt_rows(name):
     return {int(f): rows[rows[:, 0] == f] for f in np.unique(rows[:, 0])}
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--cache", type=Path, required=True)
-    parser.add_argument("--tag", required=True)
-    args = parser.parse_args()
+def calibrate_cache(cache):
+    """Calibrate on a tune cache; writes results/v2/{tag}/calibration.json where tag is the cache's parent folder."""
+    from replay_v2 import require_tune
+    cache = Path(cache)
+    require_tune(cache)
     collected = {"veto_pos": [], "refind_pos": [], "neg": []}
-    for name, seq in load_split(args.cache).items():
+    for name, seq in load_split(cache).items():
         p = pairs(seq, gt_matches(seq, gt_rows(name)))
         for k in collected:
             collected[k].append(p[k])
     result = thresholds({k: np.concatenate(v) for k, v in collected.items()})
-    result["cache"] = str(args.cache)
-    out = ROOT / "results/v2" / args.tag
+    result["calibration_source"] = str(cache)
+    out = ROOT / "results/v2" / cache.parent.name
     out.mkdir(parents=True, exist_ok=True)
     (out / "calibration.json").write_text(json.dumps(result, indent=2))
     print("CALIBRATION", json.dumps(result))
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cache", type=Path, required=True)
+    calibrate_cache(parser.parse_args().cache)
 
 
 if __name__ == "__main__":
