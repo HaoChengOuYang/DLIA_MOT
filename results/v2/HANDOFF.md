@@ -46,6 +46,43 @@ Each step ends with a pass check. Copy the listed outputs to the shared drive.
 
 **Send back:** both `best.pt` files and both `train_*.json` files.
 
-## 2. Detector scoring, mode lock and caches
+## 2. Detector scoring, mode lock and caches (after both trainings finish)
 
-(Filled in when `detector_v2.py` is ready.)
+Weights:
+- `OLD=runs/detect/mot17_yolo11s/weights/best.pt`
+- `CTRL=runs/detect/v2_mot17_960/weights/best.pt`
+- `MAIN=runs/detect/v2_crowdhuman_mot17_960/weights/best.pt`
+
+1. **Score all three detectors on tune and test, all three modes.** Scoring uses
+   TrackEval-consistent ignores.
+
+   ```powershell
+   foreach ($w in @("runs/detect/mot17_yolo11s/weights/best.pt","runs/detect/v2_mot17_960/weights/best.pt","runs/detect/v2_crowdhuman_mot17_960/weights/best.pt")) { foreach ($s in "tune","test") { .venv\Scripts\python.exe detector_v2.py score --weights $w --split $s } }
+   ```
+
+   Pass check: six `results/v2/detector/score_<run>_<split>.csv` files exist.
+2. **Lock the inference mode for the main detector** (tune only):
+
+   ```powershell
+   .venv\Scripts\python.exe detector_v2.py select --weights runs/detect/v2_crowdhuman_mot17_960/weights/best.pt
+   ```
+
+   Pass check: the line starts with `LOCK`, and `results/v2/detector/mode_locked.json`
+   exists.
+3. **Cache tune and test** with the locked mode (`<M>` = the `mode` field in
+   `mode_locked.json`):
+
+   ```powershell
+   .venv\Scripts\python.exe detector_v2.py cache --weights runs/detect/v2_crowdhuman_mot17_960/weights/best.pt --mode <M> --split tune --out runs/v2/cache/new/tune
+   .venv\Scripts\python.exe detector_v2.py cache --weights runs/detect/v2_crowdhuman_mot17_960/weights/best.pt --mode <M> --split test --out runs/v2/cache/new/test
+   .venv\Scripts\python.exe -c "import cache_v2 as c; print({s: sum(len(q.boxes) for q in c.load_split('runs/v2/cache/new/'+s).values()) for s in ('tune','test')})"
+   ```
+
+   Pass check: the last line prints `{'tune': 532, 'test': 2659}`.
+4. *Optional, if GPU time allows:* cache the control detector on test at `global960` to
+   `runs/v2/cache/control/test`.
+
+**Send back:**
+- `results/v2/detector/*`
+- `runs/v2/cache/new/`
+- `runs/v2/cache/control/`, if made.
