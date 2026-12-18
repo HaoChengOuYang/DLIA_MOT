@@ -1,0 +1,17 @@
+{
+  "mode": "multiscale",
+  "selector": "Tune high-score candidate F1 at IoU 0.50",
+  "weights_sha256": "4907e97c7ad6b55ed2efe171628b4dc68c255f278d9435738f0468e29762b623",
+  "settings": {
+    "conf": 0.1,
+    "iou": 0.7,
+    "classes": [
+      0
+    ],
+    "max_det": 300
+  },
+  "high_threshold": 0.25,
+  "fusion_nms": 0.55,
+  "tile_fraction": 0.6,
+  "tile_border_px": 4
+}
