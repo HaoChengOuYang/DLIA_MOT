@@ -38,7 +38,8 @@ def gt_counts(rows, tracks):
     return (len(heavy), sum(tid in heavy for _, tid in found), len(candidates) - len(found))
 
 
-def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracker=None, appearance_tracker=None):
+def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracker=None, appearance_tracker=None,
+        appearance_sweep=None):
     benchmark, source, specs = split_inputs(split)
     lengths = {name: n for name, n, _, _ in specs}
     assert sum(lengths.values()) == EXPECTED[split]
@@ -53,8 +54,13 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracke
         replays.append((min(LEVELS), "position"))
     if appearance_tracker is not None:
         replays.append((min(LEVELS), "appearance"))
-    work = {(th, kind): directory / f"{kind}_{th:.2f}" for th, kind in replays}
     classes = dict(replay=CMCConditionalTracker, position=position_tracker, appearance=appearance_tracker)
+    cosine = {f"appearance_{cutoff:.2f}": cutoff for cutoff in (appearance_sweep or {})}
+    for kind, cutoff in cosine.items():
+        classes[kind] = appearance_sweep[cutoff]
+        replays.append((min(LEVELS), kind))
+    work = {(th, kind): directory / f"{kind}_{th:.2f}" for th, kind in replays}
+    has_appearance = appearance_tracker is not None or bool(cosine)
     options = {**protocol["detector"], "conf": min(LEVELS)}
     high = cfg["tracker"]["track_high_thresh"]
     yolo = encoder = None
@@ -112,7 +118,7 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracke
                 if warps.shape != (size, 2, 3) or not np.isfinite(warps).all():
                     raise ValueError(f"Invalid camera transforms: {path}")
                 appearance_vectors = None
-                if appearance_tracker is not None:
+                if has_appearance:
                     sidecar = path.with_suffix(".osnet_low.npz")
                     cache_sha = digest(path)
                     if not sidecar.exists() or not low_features_match(sidecar, cache_sha):
@@ -134,7 +140,7 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracke
                     for key, tracker in trackers.items():
                         th, kind = key
                         keep = above_detector(frame_boxes[:, 4], th) & (frame_boxes[:, 4] > th)
-                        features = appearance_vectors[part] if kind == "appearance" else frame_vectors
+                        features = appearance_vectors[part] if kind.startswith("appearance") else frame_vectors
                         tracker.features = features[keep]
                         tracker.current_warp = warp
                         tracks = tracker.update(Boxes(frame_boxes[keep], (1, 1)), None)
@@ -156,11 +162,12 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracke
             scored[th].append(dict(**row, DetA=round(deta["COMBINED" if sequence == "COMBINED_SEQ" else sequence], 4),
                                   heavy_gt=gt, heavy_matched=hits, heavy_recall_pct=round(100*hits/gt, 6) if gt else None,
                                   unmatched_tracks=fp))
-    if position_tracker is None:
+    if position_tracker is None and not has_appearance:
         return [dict(split=split, detector_conf=d, track_low_thresh=l, effective_low=max(d,l), **row)
                 for d, l in levels for row in scored[max(d,l), "replay"]]
     return [dict(split=split, effective_low=th, position_gate=kind != "replay",
-                 **({"appearance_gate": kind == "appearance"} if appearance_tracker is not None else {}), **row)
+                 **({"appearance_gate": kind.startswith("appearance")} if has_appearance else {}),
+                 **({"cosine_min": cosine.get(kind)} if appearance_sweep is not None else {}), **row)
             for (th, kind), scores in scored.items() for row in scores]
 
 

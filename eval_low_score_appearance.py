@@ -15,6 +15,12 @@ MIN_COSINE = .80
 
 
 class AppearanceGatedP3(PositionGatedP3):
+    min_cosine = MIN_COSINE
+
+    def __init__(self, *args, min_cosine=MIN_COSINE, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.min_cosine = min_cosine
+
     def restrict_extra(self, costs, tracks, detections):
         super().restrict_extra(costs, tracks, detections)
         extra = np.array([d.score <= BASE for d in detections])
@@ -27,7 +33,7 @@ class AppearanceGatedP3(PositionGatedP3):
                 costs[i, pairs] = 1.
                 continue
             observed = self.features[[detections[j].idx for j in pairs]]
-            costs[i, pairs[observed @ old < MIN_COSINE]] = 1.
+            costs[i, pairs[observed @ old < self.min_cosine]] = 1.
 
 
 def main():
