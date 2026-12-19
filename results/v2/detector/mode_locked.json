@@ -1,0 +1,61 @@
+{
+  "mode": "global960",
+  "weights_sha256": "b8cce9a9f7eedca243648a58307f720a3452619f968295d9dcadf777a014ed09",
+  "selector": "Tune candidate F1 at conf>=0.25, IoU 0.50, TrackEval-consistent ignores",
+  "options": {
+    "conf": 0.1,
+    "iou": 0.7,
+    "classes": [
+      0
+    ],
+    "max_det": 300
+  },
+  "fusion_nms": 0.55,
+  "candidates": [
+    {
+      "tag": "select",
+      "split": "tune",
+      "mode": "global640",
+      "sequence": "COMBINED",
+      "frames": 532,
+      "tp": 9777,
+      "fp": 2719,
+      "ignored": 826,
+      "positives": 12461,
+      "precision": 78.24103713188221,
+      "recall": 78.46079768878903,
+      "f1": 78.35076331289818,
+      "ms": 12.27617406033446
+    },
+    {
+      "tag": "select",
+      "split": "tune",
+      "mode": "global960",
+      "sequence": "COMBINED",
+      "frames": 532,
+      "tp": 10180,
+      "fp": 2280,
+      "ignored": 989,
+      "positives": 12461,
+      "precision": 81.70144462279293,
+      "recall": 81.69488805071825,
+      "f1": 81.69816620520845,
+      "ms": 11.119234022621264
+    },
+    {
+      "tag": "select",
+      "split": "tune",
+      "mode": "multiscale",
+      "sequence": "COMBINED",
+      "frames": 532,
+      "tp": 10050,
+      "fp": 2533,
+      "ignored": 937,
+      "positives": 12461,
+      "precision": 79.86966542160057,
+      "recall": 80.6516330952572,
+      "f1": 80.25874460948731,
+      "ms": 21.935037782075366
+    }
+  ]
+}
