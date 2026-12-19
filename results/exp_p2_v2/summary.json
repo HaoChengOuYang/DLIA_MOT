@@ -1,0 +1,662 @@
+{
+  "tune_mean_hota": {
+    "B1_CMC": 64.6937,
+    "P2_orig": 64.9192,
+    "P2_asym_ioa": 64.5571,
+    "P2_asym_gallery": 64.5575
+  },
+  "best_p2_arm": "P2_orig",
+  "best_p2_mode": "orig",
+  "params": {
+    "asym_slow_ioa": 0.15,
+    "asym_freeze_ioa": 0.35,
+    "gallery_maxlen": 5,
+    "gallery_stride": 5
+  },
+  "diagnostics": {
+    "tune_old640/B1_CMC": {
+      "counts": {
+        "normal": 12303
+      },
+      "freeze_pct": 0.0,
+      "slow_pct": 0.0,
+      "defer_pct": 0.0
+    },
+    "tune_old640/P2_orig": {
+      "counts": {
+        "defer": 4016,
+        "normal": 6231,
+        "slow": 994,
+        "freeze": 1061
+      },
+      "freeze_pct": 8.62,
+      "slow_pct": 8.08,
+      "defer_pct": 32.65
+    },
+    "tune_old640/P2_asym_ioa": {
+      "counts": {
+        "normal": 6354,
+        "freeze": 4356,
+        "slow": 1591
+      },
+      "freeze_pct": 35.41,
+      "slow_pct": 12.93,
+      "defer_pct": 0.0
+    },
+    "tune_old640/P2_asym_gallery": {
+      "counts": {
+        "normal": 6350,
+        "freeze": 4359,
+        "slow": 1591
+      },
+      "freeze_pct": 35.44,
+      "slow_pct": 12.93,
+      "defer_pct": 0.0
+    },
+    "tune_m960/B1_CMC": {
+      "counts": {
+        "normal": 10527
+      },
+      "freeze_pct": 0.0,
+      "slow_pct": 0.0,
+      "defer_pct": 0.0
+    },
+    "tune_m960/P2_orig": {
+      "counts": {
+        "normal": 6511,
+        "defer": 2059,
+        "freeze": 511,
+        "slow": 1445
+      },
+      "freeze_pct": 4.85,
+      "slow_pct": 13.73,
+      "defer_pct": 19.56
+    },
+    "tune_m960/P2_asym_ioa": {
+      "counts": {
+        "normal": 5712,
+        "freeze": 3104,
+        "slow": 1711
+      },
+      "freeze_pct": 29.49,
+      "slow_pct": 16.25,
+      "defer_pct": 0.0
+    },
+    "tune_m960/P2_asym_gallery": {
+      "counts": {
+        "normal": 5712,
+        "freeze": 3104,
+        "slow": 1711
+      },
+      "freeze_pct": 29.49,
+      "slow_pct": 16.25,
+      "defer_pct": 0.0
+    },
+    "old640_test/B1_CMC": {
+      "counts": {
+        "normal": 49419
+      },
+      "freeze_pct": 0.0,
+      "slow_pct": 0.0,
+      "defer_pct": 0.0
+    },
+    "old640_test/P2_orig": {
+      "counts": {
+        "normal": 26379,
+        "defer": 10493,
+        "slow": 5932,
+        "freeze": 6617
+      },
+      "freeze_pct": 13.39,
+      "slow_pct": 12.0,
+      "defer_pct": 21.23
+    },
+    "old640_test/P2_asym_ioa": {
+      "counts": {
+        "normal": 27581,
+        "slow": 5050,
+        "freeze": 16789
+      },
+      "freeze_pct": 33.97,
+      "slow_pct": 10.22,
+      "defer_pct": 0.0
+    },
+    "old640_test/P2_asym_gallery": {
+      "counts": {
+        "normal": 27585,
+        "slow": 5050,
+        "freeze": 16785
+      },
+      "freeze_pct": 33.96,
+      "slow_pct": 10.22,
+      "defer_pct": 0.0
+    },
+    "old640_test/P3_imm+P2_orig": {
+      "counts": {
+        "normal": 26379,
+        "defer": 10726,
+        "slow": 5922,
+        "freeze": 6391
+      },
+      "freeze_pct": 12.93,
+      "slow_pct": 11.98,
+      "defer_pct": 21.7
+    },
+    "m960_test/B1_CMC": {
+      "counts": {
+        "normal": 44963
+      },
+      "freeze_pct": 0.0,
+      "slow_pct": 0.0,
+      "defer_pct": 0.0
+    },
+    "m960_test/P2_orig": {
+      "counts": {
+        "normal": 30117,
+        "defer": 4751,
+        "slow": 7353,
+        "freeze": 2742
+      },
+      "freeze_pct": 6.1,
+      "slow_pct": 16.35,
+      "defer_pct": 10.57
+    },
+    "m960_test/P2_asym_ioa": {
+      "counts": {
+        "normal": 26837,
+        "slow": 6135,
+        "freeze": 11992
+      },
+      "freeze_pct": 26.67,
+      "slow_pct": 13.64,
+      "defer_pct": 0.0
+    },
+    "m960_test/P2_asym_gallery": {
+      "counts": {
+        "normal": 26832,
+        "slow": 6135,
+        "freeze": 11997
+      },
+      "freeze_pct": 26.68,
+      "slow_pct": 13.64,
+      "defer_pct": 0.0
+    },
+    "m960_test/P3_imm+P2_orig": {
+      "counts": {
+        "normal": 30118,
+        "defer": 4761,
+        "slow": 7346,
+        "freeze": 2739
+      },
+      "freeze_pct": 6.09,
+      "slow_pct": 16.34,
+      "defer_pct": 10.59
+    },
+    "mot20_m960/B1_CMC": {
+      "counts": {
+        "normal": 1000842
+      },
+      "freeze_pct": 0.0,
+      "slow_pct": 0.0,
+      "defer_pct": 0.0
+    },
+    "mot20_m960/P2_orig": {
+      "counts": {
+        "normal": 524164,
+        "defer": 80250,
+        "slow": 331757,
+        "freeze": 64688
+      },
+      "freeze_pct": 6.46,
+      "slow_pct": 33.15,
+      "defer_pct": 8.02
+    },
+    "mot20_m960/P2_asym_ioa": {
+      "counts": {
+        "normal": 426909,
+        "slow": 280762,
+        "freeze": 293164
+      },
+      "freeze_pct": 29.29,
+      "slow_pct": 28.05,
+      "defer_pct": 0.0
+    },
+    "mot20_m960/P2_asym_gallery": {
+      "counts": {
+        "normal": 426862,
+        "slow": 280782,
+        "freeze": 293195
+      },
+      "freeze_pct": 29.29,
+      "slow_pct": 28.05,
+      "defer_pct": 0.0
+    },
+    "mot20_m960/P3_imm+P2_orig": {
+      "counts": {
+        "normal": 524187,
+        "defer": 79366,
+        "slow": 332728,
+        "freeze": 64624
+      },
+      "freeze_pct": 6.46,
+      "slow_pct": 33.24,
+      "defer_pct": 7.93
+    }
+  },
+  "rows": [
+    {
+      "benchmark": "tune_old640",
+      "dataset": "MOT17",
+      "split": "tune",
+      "variant": "B1_CMC",
+      "sequence": "COMBINED_SEQ",
+      "frames": 532,
+      "HOTA": 60.6994,
+      "DetA": 54.7845,
+      "AssA": 69.3128,
+      "IDF1": 72.5236,
+      "MOTA": 57.4593,
+      "IDSW": 172,
+      "CLR_TP": 9575,
+      "CLR_FP": 2243,
+      "CLR_FN": 2886,
+      "Frag": 229
+    },
+    {
+      "benchmark": "tune_old640",
+      "dataset": "MOT17",
+      "split": "tune",
+      "variant": "P2_orig",
+      "sequence": "COMBINED_SEQ",
+      "frames": 532,
+      "HOTA": 60.981,
+      "DetA": 54.7108,
+      "AssA": 70.0436,
+      "IDF1": 72.8292,
+      "MOTA": 57.4272,
+      "IDSW": 160,
+      "CLR_TP": 9560,
+      "CLR_FP": 2244,
+      "CLR_FN": 2901,
+      "Frag": 233
+    },
+    {
+      "benchmark": "tune_old640",
+      "dataset": "MOT17",
+      "split": "tune",
+      "variant": "P2_asym_ioa",
+      "sequence": "COMBINED_SEQ",
+      "frames": 532,
+      "HOTA": 60.4168,
+      "DetA": 54.6443,
+      "AssA": 68.9122,
+      "IDF1": 72.1474,
+      "MOTA": 57.2506,
+      "IDSW": 176,
+      "CLR_TP": 9558,
+      "CLR_FP": 2248,
+      "CLR_FN": 2903,
+      "Frag": 231
+    },
+    {
+      "benchmark": "tune_old640",
+      "dataset": "MOT17",
+      "split": "tune",
+      "variant": "P2_asym_gallery",
+      "sequence": "COMBINED_SEQ",
+      "frames": 532,
+      "HOTA": 60.4176,
+      "DetA": 54.6157,
+      "AssA": 68.9427,
+      "IDF1": 72.1497,
+      "MOTA": 57.2586,
+      "IDSW": 177,
+      "CLR_TP": 9560,
+      "CLR_FP": 2248,
+      "CLR_FN": 2901,
+      "Frag": 233
+    },
+    {
+      "benchmark": "tune_m960",
+      "dataset": "MOT17",
+      "split": "tune",
+      "variant": "B1_CMC",
+      "sequence": "COMBINED_SEQ",
+      "frames": 532,
+      "HOTA": 68.6881,
+      "DetA": 62.5764,
+      "AssA": 76.4976,
+      "IDF1": 82.3519,
+      "MOTA": 72.6426,
+      "IDSW": 42,
+      "CLR_TP": 10043,
+      "CLR_FP": 949,
+      "CLR_FN": 2418,
+      "Frag": 112
+    },
+    {
+      "benchmark": "tune_m960",
+      "dataset": "MOT17",
+      "split": "tune",
+      "variant": "P2_orig",
+      "sequence": "COMBINED_SEQ",
+      "frames": 532,
+      "HOTA": 68.8574,
+      "DetA": 62.6002,
+      "AssA": 76.8348,
+      "IDF1": 82.7113,
+      "MOTA": 72.7229,
+      "IDSW": 38,
+      "CLR_TP": 10041,
+      "CLR_FP": 941,
+      "CLR_FN": 2420,
+      "Frag": 113
+    },
+    {
+      "benchmark": "tune_m960",
+      "dataset": "MOT17",
+      "split": "tune",
+      "variant": "P2_asym_ioa",
+      "sequence": "COMBINED_SEQ",
+      "frames": 532,
+      "HOTA": 68.6973,
+      "DetA": 62.5853,
+      "AssA": 76.5069,
+      "IDF1": 82.357,
+      "MOTA": 72.6507,
+      "IDSW": 42,
+      "CLR_TP": 10044,
+      "CLR_FP": 949,
+      "CLR_FN": 2417,
+      "Frag": 111
+    },
+    {
+      "benchmark": "tune_m960",
+      "dataset": "MOT17",
+      "split": "tune",
+      "variant": "P2_asym_gallery",
+      "sequence": "COMBINED_SEQ",
+      "frames": 532,
+      "HOTA": 68.6973,
+      "DetA": 62.5853,
+      "AssA": 76.5069,
+      "IDF1": 82.357,
+      "MOTA": 72.6507,
+      "IDSW": 42,
+      "CLR_TP": 10044,
+      "CLR_FP": 949,
+      "CLR_FN": 2417,
+      "Frag": 111
+    },
+    {
+      "benchmark": "old640_test",
+      "dataset": "MOT17",
+      "split": "test",
+      "variant": "B1_CMC",
+      "sequence": "COMBINED_SEQ",
+      "frames": 2659,
+      "HOTA": 46.8562,
+      "DetA": 45.2281,
+      "AssA": 49.6145,
+      "IDF1": 54.8607,
+      "MOTA": 40.4056,
+      "IDSW": 666,
+      "CLR_TP": 35015,
+      "CLR_FP": 12513,
+      "CLR_FN": 19027,
+      "Frag": 890
+    },
+    {
+      "benchmark": "old640_test",
+      "dataset": "MOT17",
+      "split": "test",
+      "variant": "P2_orig",
+      "sequence": "COMBINED_SEQ",
+      "frames": 2659,
+      "HOTA": 46.9473,
+      "DetA": 45.3422,
+      "AssA": 49.6339,
+      "IDF1": 56.1596,
+      "MOTA": 40.8331,
+      "IDSW": 588,
+      "CLR_TP": 35044,
+      "CLR_FP": 12389,
+      "CLR_FN": 18998,
+      "Frag": 858
+    },
+    {
+      "benchmark": "old640_test",
+      "dataset": "MOT17",
+      "split": "test",
+      "variant": "P2_asym_ioa",
+      "sequence": "COMBINED_SEQ",
+      "frames": 2659,
+      "HOTA": 46.8615,
+      "DetA": 45.2231,
+      "AssA": 49.6264,
+      "IDF1": 54.7991,
+      "MOTA": 40.4204,
+      "IDSW": 666,
+      "CLR_TP": 35014,
+      "CLR_FP": 12504,
+      "CLR_FN": 19028,
+      "Frag": 887
+    },
+    {
+      "benchmark": "old640_test",
+      "dataset": "MOT17",
+      "split": "test",
+      "variant": "P2_asym_gallery",
+      "sequence": "COMBINED_SEQ",
+      "frames": 2659,
+      "HOTA": 47.111,
+      "DetA": 45.21,
+      "AssA": 50.1248,
+      "IDF1": 55.5348,
+      "MOTA": 40.4796,
+      "IDSW": 668,
+      "CLR_TP": 35030,
+      "CLR_FP": 12486,
+      "CLR_FN": 19012,
+      "Frag": 888
+    },
+    {
+      "benchmark": "old640_test",
+      "dataset": "MOT17",
+      "split": "test",
+      "variant": "P3_imm+P2_orig",
+      "sequence": "COMBINED_SEQ",
+      "frames": 2659,
+      "HOTA": 48.5678,
+      "DetA": 45.7199,
+      "AssA": 52.569,
+      "IDF1": 58.0704,
+      "MOTA": 41.7379,
+      "IDSW": 556,
+      "CLR_TP": 35270,
+      "CLR_FP": 12158,
+      "CLR_FN": 18772,
+      "Frag": 846
+    },
+    {
+      "benchmark": "m960_test",
+      "dataset": "MOT17",
+      "split": "test",
+      "variant": "B1_CMC",
+      "sequence": "COMBINED_SEQ",
+      "frames": 2659,
+      "HOTA": 59.363,
+      "DetA": 57.2033,
+      "AssA": 62.7076,
+      "IDF1": 70.4853,
+      "MOTA": 62.8141,
+      "IDSW": 177,
+      "CLR_TP": 39953,
+      "CLR_FP": 5830,
+      "CLR_FN": 14089,
+      "Frag": 498
+    },
+    {
+      "benchmark": "m960_test",
+      "dataset": "MOT17",
+      "split": "test",
+      "variant": "P2_orig",
+      "sequence": "COMBINED_SEQ",
+      "frames": 2659,
+      "HOTA": 59.6261,
+      "DetA": 57.2086,
+      "AssA": 63.2407,
+      "IDF1": 70.971,
+      "MOTA": 62.816,
+      "IDSW": 176,
+      "CLR_TP": 39951,
+      "CLR_FP": 5828,
+      "CLR_FN": 14091,
+      "Frag": 497
+    },
+    {
+      "benchmark": "m960_test",
+      "dataset": "MOT17",
+      "split": "test",
+      "variant": "P2_asym_ioa",
+      "sequence": "COMBINED_SEQ",
+      "frames": 2659,
+      "HOTA": 59.1002,
+      "DetA": 57.2074,
+      "AssA": 62.1541,
+      "IDF1": 70.0973,
+      "MOTA": 62.8215,
+      "IDSW": 187,
+      "CLR_TP": 39961,
+      "CLR_FP": 5824,
+      "CLR_FN": 14081,
+      "Frag": 498
+    },
+    {
+      "benchmark": "m960_test",
+      "dataset": "MOT17",
+      "split": "test",
+      "variant": "P2_asym_gallery",
+      "sequence": "COMBINED_SEQ",
+      "frames": 2659,
+      "HOTA": 59.3673,
+      "DetA": 57.162,
+      "AssA": 62.7639,
+      "IDF1": 70.4878,
+      "MOTA": 62.8511,
+      "IDSW": 183,
+      "CLR_TP": 39977,
+      "CLR_FP": 5828,
+      "CLR_FN": 14065,
+      "Frag": 497
+    },
+    {
+      "benchmark": "m960_test",
+      "dataset": "MOT17",
+      "split": "test",
+      "variant": "P3_imm+P2_orig",
+      "sequence": "COMBINED_SEQ",
+      "frames": 2659,
+      "HOTA": 60.4103,
+      "DetA": 57.5345,
+      "AssA": 64.4441,
+      "IDF1": 71.5063,
+      "MOTA": 63.0972,
+      "IDSW": 175,
+      "CLR_TP": 40078,
+      "CLR_FP": 5804,
+      "CLR_FN": 13964,
+      "Frag": 509
+    },
+    {
+      "benchmark": "mot20_m960",
+      "dataset": "MOT20",
+      "split": "all",
+      "variant": "B1_CMC",
+      "sequence": "COMBINED_SEQ",
+      "frames": 8931,
+      "HOTA": 51.6209,
+      "DetA": 57.8583,
+      "AssA": 46.3552,
+      "IDF1": 64.9526,
+      "MOTA": 73.5614,
+      "IDSW": 5009,
+      "CLR_TP": 885252,
+      "CLR_FP": 45605,
+      "CLR_FN": 249362,
+      "Frag": 14460
+    },
+    {
+      "benchmark": "mot20_m960",
+      "dataset": "MOT20",
+      "split": "all",
+      "variant": "P2_orig",
+      "sequence": "COMBINED_SEQ",
+      "frames": 8931,
+      "HOTA": 52.0679,
+      "DetA": 57.7862,
+      "AssA": 47.2123,
+      "IDF1": 65.9908,
+      "MOTA": 73.5781,
+      "IDSW": 4784,
+      "CLR_TP": 884780,
+      "CLR_FP": 45169,
+      "CLR_FN": 249834,
+      "Frag": 14372
+    },
+    {
+      "benchmark": "mot20_m960",
+      "dataset": "MOT20",
+      "split": "all",
+      "variant": "P2_asym_ioa",
+      "sequence": "COMBINED_SEQ",
+      "frames": 8931,
+      "HOTA": 51.4961,
+      "DetA": 57.904,
+      "AssA": 46.1035,
+      "IDF1": 64.6926,
+      "MOTA": 73.5538,
+      "IDSW": 5045,
+      "CLR_TP": 885119,
+      "CLR_FP": 45522,
+      "CLR_FN": 249495,
+      "Frag": 14476
+    },
+    {
+      "benchmark": "mot20_m960",
+      "dataset": "MOT20",
+      "split": "all",
+      "variant": "P2_asym_gallery",
+      "sequence": "COMBINED_SEQ",
+      "frames": 8931,
+      "HOTA": 51.4774,
+      "DetA": 57.9195,
+      "AssA": 46.0583,
+      "IDF1": 64.6423,
+      "MOTA": 73.5564,
+      "IDSW": 5066,
+      "CLR_TP": 885192,
+      "CLR_FP": 45545,
+      "CLR_FN": 249422,
+      "Frag": 14475
+    },
+    {
+      "benchmark": "mot20_m960",
+      "dataset": "MOT20",
+      "split": "all",
+      "variant": "P3_imm+P2_orig",
+      "sequence": "COMBINED_SEQ",
+      "frames": 8931,
+      "HOTA": 52.9464,
+      "DetA": 58.4349,
+      "AssA": 48.2945,
+      "IDF1": 66.9536,
+      "MOTA": 74.3554,
+      "IDSW": 4564,
+      "CLR_TP": 889818,
+      "CLR_FP": 41607,
+      "CLR_FN": 244796,
+      "Frag": 13592
+    }
+  ]
+}
