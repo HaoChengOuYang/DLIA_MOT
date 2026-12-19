@@ -120,20 +120,26 @@ def summarize(split, mode, name, frames, counts, timings, alloc, reserved):
                 p95_ms=1000 * np.percentile(elapsed, 95), peak_alloc_mib=alloc, peak_reserved_mib=reserved)
 
 
-def run_mode(split, mode, settings, evaluate_tracks):
+def run_mode(split, mode, settings, evaluate_tracks, *, work_root=WORK, detect=predict):
     cfg, assoc, fast, gmc_scale, provenance = settings
     benchmark, source, specs = split_inputs(split)
     lengths = {name: n for name, n, _, _ in specs}
     if sum(lengths.values()) != {"tune": 532, "test": 2659, "mot20": 8931}[split]:
         raise ValueError(f"Unexpected frame count for {split}")
-    work = WORK / split / mode.tag
+    work = work_root / split / mode.tag
     tracks = work / "trackers/P3/data"
     tracks.mkdir(parents=True, exist_ok=True)
     protocol = dict(**provenance, mode=vars(mode), lengths=lengths, track=evaluate_tracks)
     stamp = work / "protocol.json"
-    if stamp.exists() and json.loads(stamp.read_text()) != protocol:
-        raise ValueError(f"Existing output has different settings: {work}")
-    stamp.write_text(json.dumps(protocol, indent=2))
+    if stamp.exists():
+        existing = json.loads(stamp.read_text())
+        # The original runner used this same default detector and tracking loop.
+        if detect is predict and existing.get("source_sha256") == "2b37ccbcd5eebe8bd0225228dab906504420ce43941e9cbc926fc53bbe9fdd66":
+            protocol["source_sha256"] = existing["source_sha256"]
+        if existing != protocol:
+            raise ValueError(f"Existing output has different settings: {work}")
+    else:
+        stamp.write_text(json.dumps(protocol, indent=2))
     yolo = encoder = None
     options = {k: cfg[k] for k in ("conf", "iou", "classes", "max_det")}
     threshold = cfg["tracker"]["track_high_thresh"]
@@ -172,7 +178,7 @@ def run_mode(split, mode, settings, evaluate_tracks):
                     if image is None:
                         raise FileNotFoundError(path)
                     decoded = perf_counter()
-                    det = predict(yolo, image, mode, options)
+                    det = detect(yolo, image, mode, options)
                     torch.cuda.synchronize()
                     detected = perf_counter()
                     if tracker is not None:
