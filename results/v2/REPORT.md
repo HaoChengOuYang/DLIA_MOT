@@ -177,3 +177,45 @@ scripts `tune_diagnosis.py` and `tune_protection_calibration.py` in the same fol
   track-frames, which removes those tracks from the veto and re-find. Re-calibrating τ_veto on the
   protected memory recovers about half of the loss; the protected rows stay below their unprotected
   counterparts on tune, so no further test run was made.
+
+## 11. Can PROP 1 and PROP 2 be redesigned? Tune measurements
+
+Before redesigning either mechanism, two quantities were measured on the 11m **tune** split from
+GT-matched detections with CMC on ([tune_prop_measurements.json](ch_mot17_yolo11m_960/tune_prop_measurements.json),
+script `tune_prop_measurements.py`). Redesign was conditional on these showing room for improvement.
+
+**M1: where is a lost person?** At the frame a GT identity is detected again after a gap, the centre
+error (in GT box heights) of four predictors: Kalman (as in ByteTrack), last box, motion-state
+extrapolation (PROP 1), and "hold if stopped, else Kalman".
+
+| Gap (frames) | Gaps | Kalman median | Last box median | Motion-state median | Within 2 h (all predictors) |
+|---|---:|---:|---:|---:|---:|
+| 1–5 | 226 | 0.07 | 0.07 | 0.07 | 100% |
+| 6–15 | 40 | 0.13 | 0.14 | 0.13 | 100% |
+| 16–30 | 6 | 0.25 | 0.40 | 0.29 | 100% |
+| > 30 | 3 | 0.56–0.62 | 0.18–0.22 | 0.27–0.62 | 100% |
+
+With the 11m detector, gaps are short (82% ≤ 5 frames, 9 of 275 longer than 15), every predictor
+keeps the person inside the ρ = 2 re-find gate, and 33 of 40 identities entering a 6–15 frame gap are
+still in the motion `warmup` state (fewer than seven consecutive detections). Lost-period position is
+not a bottleneck, so a motion-state predictor for lost tracks has nothing to fix. **PROP 1: no redesign.**
+
+**M2: who is the lost person?** Plain EMA memory vs P2-protected memory, per identity.
+
+| Measure | Plain | Protected |
+|---|---:|---:|
+| Purity after overlap (cos to own clean prototype, overlap in last 10 frames) | 0.897 | **0.931** |
+| Memory prefers another present person, after overlap | **4.3%** | 8.9% |
+| Memory prefers another present person, no recent overlap | 0.9% | 0.6% |
+| Reappearance after ≥ 5 frames: own closer than every nearby person (same 50 events) | 72% | 70% |
+| Reappearance accepted at τ_refind (same 50 events) | 48% | 40% |
+| Dual memory (min of the two distances), same 50 events | 72% / 48% | |
+
+Protection does keep memory closer to the person's clean appearance, so overlap contamination is real.
+But during and right after overlap the person's own detections are also contaminated, so stale clean
+memory matches them worse (8.9% vs 4.3% confusion), and at reappearance the purer memory identifies
+the person no better than plain memory. A dual-memory design (plain for the veto, protected for re-find)
+would at best reproduce B1′+refind. **PROP 2: no redesign.**
+
+Conclusion: with a strong detector, lost tracks are short and easy to localise, and appearance
+contamination is better handled by fresh memory plus a calibrated veto than by freezing memory.
