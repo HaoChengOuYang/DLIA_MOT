@@ -1,0 +1,20 @@
+{
+  "tau": 0.2,
+  "candidates": [
+    0.1,
+    0.15,
+    0.2
+  ],
+  "gates": {
+    "radius": 1.25,
+    "margin": 0.05,
+    "height_ratio": [
+      0.67,
+      1.5
+    ],
+    "min_missing": 2
+  },
+  "selection_split": "MOT17 tune",
+  "rule": "highest combined HOTA among enabled arms, lower tau breaks ties",
+  "control": "Experiment D P3_fastcond_cmc, sparseOptFlow downscale 4"
+}
