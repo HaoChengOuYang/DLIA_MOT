@@ -1,0 +1,117 @@
+{
+  "locked_variant": "P1_C_imm_v2",
+  "scorecard": {
+    "P1_A_lost_vh": {
+      "delta_hota_by_bench": {
+        "old640_test": 0.0742,
+        "m960_test": 0.2871,
+        "m960_15fps": -0.0503,
+        "m1280_test": -0.0994,
+        "mot20_m960": -0.3452
+      },
+      "delta_assa_by_bench": {
+        "old640_test": 0.18,
+        "m960_test": 0.5568,
+        "m960_15fps": -0.1445,
+        "m1280_test": -0.0937,
+        "mot20_m960": -0.6015
+      },
+      "delta_idf1_by_bench": {
+        "old640_test": 0.2989,
+        "m960_test": 0.5772,
+        "m960_15fps": -0.0173,
+        "m1280_test": -0.1595,
+        "mot20_m960": -0.6483
+      },
+      "delta_idsw_by_bench": {
+        "old640_test": 9,
+        "m960_test": -4,
+        "m960_15fps": 1,
+        "m1280_test": 5,
+        "mot20_m960": 41
+      },
+      "mean_delta_hota": -0.0267,
+      "min_delta_hota": -0.3452,
+      "wins_vs_b1": 2,
+      "mean_delta_assa": -0.0206,
+      "mean_delta_idf1": 0.0102
+    },
+    "P1_B_lost_vh_foot": {
+      "delta_hota_by_bench": {
+        "old640_test": 0.513,
+        "m960_test": 0.2737,
+        "m960_15fps": 0.234,
+        "m1280_test": -0.0347,
+        "mot20_m960": -0.4807
+      },
+      "delta_assa_by_bench": {
+        "old640_test": 1.0627,
+        "m960_test": 0.539,
+        "m960_15fps": 0.5302,
+        "m1280_test": -0.0092,
+        "mot20_m960": -0.7926
+      },
+      "delta_idf1_by_bench": {
+        "old640_test": 0.9122,
+        "m960_test": 0.5285,
+        "m960_15fps": 0.2061,
+        "m1280_test": -0.0098,
+        "mot20_m960": -0.7419
+      },
+      "delta_idsw_by_bench": {
+        "old640_test": 5,
+        "m960_test": 0,
+        "m960_15fps": 2,
+        "m1280_test": 1,
+        "mot20_m960": 82
+      },
+      "mean_delta_hota": 0.1011,
+      "min_delta_hota": -0.4807,
+      "wins_vs_b1": 3,
+      "mean_delta_assa": 0.266,
+      "mean_delta_idf1": 0.179
+    },
+    "P1_C_imm_v2": {
+      "delta_hota_by_bench": {
+        "old640_test": 1.0441,
+        "m960_test": 1.5122,
+        "m960_15fps": 0.9772,
+        "m1280_test": 1.1471,
+        "mot20_m960": 0.6823
+      },
+      "delta_assa_by_bench": {
+        "old640_test": 1.8699,
+        "m960_test": 2.7345,
+        "m960_15fps": 1.2912,
+        "m1280_test": 2.0204,
+        "mot20_m960": 0.7197
+      },
+      "delta_idf1_by_bench": {
+        "old640_test": 2.2305,
+        "m960_test": 1.7075,
+        "m960_15fps": 1.9905,
+        "m1280_test": 1.023,
+        "mot20_m960": 0.5237
+      },
+      "delta_idsw_by_bench": {
+        "old640_test": -31,
+        "m960_test": -10,
+        "m960_15fps": 9,
+        "m1280_test": 4,
+        "mot20_m960": -235
+      },
+      "mean_delta_hota": 1.0726,
+      "min_delta_hota": 0.6823,
+      "wins_vs_b1": 5,
+      "mean_delta_assa": 1.7271,
+      "mean_delta_idf1": 1.495
+    }
+  },
+  "benchmarks": [
+    "old640_test",
+    "m960_test",
+    "m960_15fps",
+    "m1280_test",
+    "mot20_m960"
+  ]
+}
