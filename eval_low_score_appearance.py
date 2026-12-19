@@ -17,9 +17,10 @@ MIN_COSINE = .80
 class AppearanceGatedP3(PositionGatedP3):
     min_cosine = MIN_COSINE
 
-    def __init__(self, *args, min_cosine=MIN_COSINE, **kwargs):
+    def __init__(self, *args, min_cosine=MIN_COSINE, max_position_distance=GATE, **kwargs):
         super().__init__(*args, **kwargs)
         self.min_cosine = min_cosine
+        self.max_position_distance = max_position_distance
 
     def restrict_extra(self, costs, tracks, detections):
         super().restrict_extra(costs, tracks, detections)

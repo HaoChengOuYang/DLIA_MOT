@@ -55,12 +55,15 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracke
     if appearance_tracker is not None:
         replays.append((min(LEVELS), "appearance"))
     classes = dict(replay=CMCConditionalTracker, position=position_tracker, appearance=appearance_tracker)
-    cosine = {f"appearance_{cutoff:.2f}": cutoff for cutoff in (appearance_sweep or {})}
-    for kind, cutoff in cosine.items():
-        classes[kind] = appearance_sweep[cutoff]
+    gates = {}
+    for key, tracker_class in (appearance_sweep or {}).items():
+        position, cosine = key if isinstance(key, tuple) else (None, key)
+        kind = f"appearance_{cosine:.3f}" if position is None else f"appearance_p{position:.4f}_{cosine:.3f}"
+        gates[kind] = (position, cosine)
+        classes[kind] = tracker_class
         replays.append((min(LEVELS), kind))
     work = {(th, kind): directory / f"{kind}_{th:.2f}" for th, kind in replays}
-    has_appearance = appearance_tracker is not None or bool(cosine)
+    has_appearance = appearance_tracker is not None or bool(gates)
     options = {**protocol["detector"], "conf": min(LEVELS)}
     high = cfg["tracker"]["track_high_thresh"]
     yolo = encoder = None
@@ -167,7 +170,9 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracke
                 for d, l in levels for row in scored[max(d,l), "replay"]]
     return [dict(split=split, effective_low=th, position_gate=kind != "replay",
                  **({"appearance_gate": kind.startswith("appearance")} if has_appearance else {}),
-                 **({"cosine_min": cosine.get(kind)} if appearance_sweep is not None else {}), **row)
+                 **({"cosine_min": gates.get(kind, (None, None))[1]} if appearance_sweep is not None else {}),
+                 **({"position_max": gates.get(kind, (None, None))[0]}
+                    if any(p is not None for p, _ in gates.values()) else {}), **row)
             for (th, kind), scores in scored.items() for row in scores]
 
 

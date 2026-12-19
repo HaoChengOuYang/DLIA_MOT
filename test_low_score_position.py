@@ -16,3 +16,12 @@ class LowScorePositionTest(unittest.TestCase):
         costs = np.array([[.2, .2, .3, .7], [.2, .2, .3, .7]])
         restrict_costs(costs, tracks, detections, KalmanFilterXYAH())
         np.testing.assert_array_equal(costs, [[.2, 1., .3, .7], [1., .2, .3, .7]])
+
+    def test_configured_position_cutoff_changes_eligible_pairs(self):
+        track = SimpleNamespace(mean=None, covariance=None)
+        detection = SimpleNamespace(score=.02, xywh=np.zeros(4))
+        kalman = SimpleNamespace(gating_distance=lambda *_args, **_kwargs: np.array([5.0]))
+        for cutoff, expected in ((4.6052, 1.), (5.9915, .2)):
+            costs = np.array([[.2]])
+            restrict_costs(costs, [track], [detection], kalman, max_position_distance=cutoff)
+            np.testing.assert_array_equal(costs, [[expected]])

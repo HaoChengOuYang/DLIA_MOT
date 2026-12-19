@@ -19,19 +19,21 @@ LOW = min(LEVELS)
 METRICS = ("HOTA", "DetA", "CLR_FP", "heavy_gt", "heavy_matched")
 
 
-def restrict_costs(costs, tracks, detections, kalman):
+def restrict_costs(costs, tracks, detections, kalman, max_position_distance=GATE):
     extra = np.array([d.score <= BASE for d in detections])
     for i, track in enumerate(tracks):
         candidates = np.flatnonzero(extra & (costs[i] <= .5))
         if len(candidates):
             measurements = np.stack([detections[j].xywh for j in candidates])
             squared = kalman.gating_distance(track.mean, track.covariance, measurements, only_position=True)
-            costs[i, candidates[squared > GATE]] = 1.
+            costs[i, candidates[squared > max_position_distance]] = 1.
 
 
 class PositionGatedP3(CMCConditionalTracker):
+    max_position_distance = GATE
+
     def restrict_extra(self, costs, tracks, detections):
-        restrict_costs(costs, tracks, detections, self.kalman_filter)
+        restrict_costs(costs, tracks, detections, self.kalman_filter, self.max_position_distance)
 
     def _second_association(self, pool, remaining, detections, activated, refound, lost):
         tracks = [pool[i] for i in remaining if pool[i].state == TrackState.Tracked]
