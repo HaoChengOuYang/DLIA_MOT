@@ -38,7 +38,7 @@ def gt_counts(rows, tracks):
     return (len(heavy), sum(tid in heavy for _, tid in found), len(candidates) - len(found))
 
 
-def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracker=None):
+def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracker=None, appearance_tracker=None):
     benchmark, source, specs = split_inputs(split)
     lengths = {name: n for name, n, _, _ in specs}
     assert sum(lengths.values()) == EXPECTED[split]
@@ -48,11 +48,13 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracke
     if stamp.exists() and json.loads(stamp.read_text()) != protocol:
         raise ValueError(f"Cached settings differ for {split}")
     stamp.write_text(json.dumps(protocol, indent=2) + "\n")
-    replays = sorted({(max(pair), False) for pair in levels})
+    replays = sorted({(max(pair), "replay") for pair in levels})
     if position_tracker is not None:
-        replays.append((min(LEVELS), True))
-    work = {(th, gated): directory / (f"position_{th:.2f}" if gated else f"replay_{th:.2f}")
-            for th, gated in replays}
+        replays.append((min(LEVELS), "position"))
+    if appearance_tracker is not None:
+        replays.append((min(LEVELS), "appearance"))
+    work = {(th, kind): directory / f"{kind}_{th:.2f}" for th, kind in replays}
+    classes = dict(replay=CMCConditionalTracker, position=position_tracker, appearance=appearance_tracker)
     options = {**protocol["detector"], "conf": min(LEVELS)}
     high = cfg["tracker"]["track_high_thresh"]
     yolo = encoder = None
@@ -63,13 +65,12 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracke
         ground_truth = load_gt(source / rel_gt)
         trackers = {}
         for key in replays:
-            th, gated = key
+            th, kind = key
             gt_dest = work[key] / rel_gt
             gt_dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source / rel_gt, gt_dest)
             locked = dict(cfg, tracker={**cfg["tracker"], "track_low_thresh": th})
-            tracker_class = position_tracker if gated else CMCConditionalTracker
-            trackers[key] = tracker_class(locked, **fast, conditional=True)
+            trackers[key] = classes[kind](locked, **fast, conditional=True)
             trackers[key].policy_name = assoc["policy"]
             statistics[key][name] = np.zeros(3, dtype=int)
 
@@ -78,7 +79,9 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracke
         rebuild = not all(path.is_file() for path in chunks)
         if rebuild:
             if yolo is None:
-                yolo, encoder = YOLO(str(WEIGHTS)), FastEncoder("cuda:0", precision="fp16", use_cuda_graph=True)
+                yolo = YOLO(str(WEIGHTS))
+            if encoder is None:
+                encoder = FastEncoder("cuda:0", precision="fp16", use_cuda_graph=True)
             gmc = GMC(method="sparseOptFlow", downscale=downscale)
         with ExitStack() as stack:
             streams = {}
@@ -108,14 +111,31 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracke
                     warps = stored["warps"]
                 if warps.shape != (size, 2, 3) or not np.isfinite(warps).all():
                     raise ValueError(f"Invalid camera transforms: {path}")
+                appearance_vectors = None
+                if appearance_tracker is not None:
+                    sidecar = path.with_suffix(".osnet_low.npz")
+                    cache_sha = digest(path)
+                    if not sidecar.exists() or not low_features_match(sidecar, cache_sha):
+                        if encoder is None:
+                            encoder = FastEncoder("cuda:0", precision="fp16", use_cuda_graph=True)
+                        save_low_features(sidecar, cache_sha, encoder, images, first + lo, boxes, offsets)
+                    with np.load(sidecar, allow_pickle=False) as stored:
+                        low_idx, low_vectors = stored["indices"], stored["vectors"]
+                    expected_idx = np.flatnonzero(boxes[:, 4] <= BASE)
+                    if (not np.array_equal(low_idx, expected_idx) or low_vectors.shape != (len(low_idx), 512)
+                            or not np.isfinite(low_vectors).all()):
+                        raise ValueError(f"Invalid low-score OSNet vectors: {sidecar}")
+                    appearance_vectors = vectors.copy()
+                    appearance_vectors[low_idx] = low_vectors
                 for i, warp in enumerate(warps):
                     frame = lo + i + 1
                     part = slice(offsets[i], offsets[i+1])
                     frame_boxes, frame_vectors = boxes[part], vectors[part]
                     for key, tracker in trackers.items():
-                        th, _ = key
+                        th, kind = key
                         keep = above_detector(frame_boxes[:, 4], th) & (frame_boxes[:, 4] > th)
-                        tracker.features = frame_vectors[keep]
+                        features = appearance_vectors[part] if kind == "appearance" else frame_vectors
+                        tracker.features = features[keep]
                         tracker.current_warp = warp
                         tracks = tracker.update(Boxes(frame_boxes[keep], (1, 1)), None)
                         write_tracks(streams[key], frame, tracks)
@@ -138,9 +158,36 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracke
                                   unmatched_tracks=fp))
     if position_tracker is None:
         return [dict(split=split, detector_conf=d, track_low_thresh=l, effective_low=max(d,l), **row)
-                for d, l in levels for row in scored[max(d,l), False]]
-    return [dict(split=split, effective_low=th, position_gate=gated, **row)
-            for (th, gated), scores in scored.items() for row in scores]
+                for d, l in levels for row in scored[max(d,l), "replay"]]
+    return [dict(split=split, effective_low=th, position_gate=kind != "replay",
+                 **({"appearance_gate": kind == "appearance"} if appearance_tracker is not None else {}), **row)
+            for (th, kind), scores in scored.items() for row in scores]
+
+
+def low_features_match(sidecar, cache_sha):
+    with np.load(sidecar, allow_pickle=False) as stored:
+        return str(stored["cache_sha"]) == cache_sha
+
+
+def save_low_features(path, cache_sha, encoder, images, first, boxes, offsets):
+    indices, vectors = [], []
+    for i, (start, end) in enumerate(zip(offsets[:-1], offsets[1:])):
+        det = boxes[start:end]
+        selected = np.flatnonzero(det[:, 4] <= BASE)
+        if not len(selected):
+            continue
+        image_path = images / f"{first+i:06d}.jpg"
+        image = cv2.imread(str(image_path))
+        if image is None:
+            raise FileNotFoundError(image_path)
+        features = encoder(image, Boxes(det, image.shape[:2]), BASE, indices=selected)
+        indices.append(start + selected)
+        vectors.append(features[selected])
+    tmp = path.with_suffix(".tmp.npz")
+    np.savez_compressed(tmp, cache_sha=cache_sha,
+                        indices=np.concatenate(indices) if indices else np.empty(0, dtype=int),
+                        vectors=np.concatenate(vectors) if vectors else np.empty((0, 512), dtype=np.float32))
+    tmp.replace(path)
 
 
 def main():

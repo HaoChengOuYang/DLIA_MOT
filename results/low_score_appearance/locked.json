@@ -1,0 +1,115 @@
+{
+  "protocol": {
+    "weights_sha256": "5928ae237650794c48b2f3fcfb279032a22a7ccaaecd34f20f2652d09b9cd993",
+    "osnet_sha256": "48df972f72887b95cf3b43b3a07c3a7d2398381aea0f9cae64a7ef11d512b727",
+    "precision": "fp16",
+    "tracker": {
+      "tracker_type": "bytetrack",
+      "track_high_thresh": 0.45,
+      "track_low_thresh": 0.1,
+      "new_track_thresh": 0.45,
+      "track_buffer": 30,
+      "match_thresh": 0.8,
+      "fuse_score": true
+    },
+    "policy": "gated",
+    "reid_weight": 0.15,
+    "reid_alpha": 0.1,
+    "gmc_downscale": 4,
+    "fast_reid": {
+      "clear_iou": 0.6,
+      "refresh_stride": 10
+    },
+    "detector": {
+      "conf": 0.1,
+      "iou": 0.7,
+      "classes": [
+        0
+      ],
+      "max_det": 300
+    },
+    "small_height": 64,
+    "warmup": 20,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.14.1+cu126",
+    "cached_detector_floor": 0.02,
+    "nms": 0.7,
+    "tracker_low_candidates": [
+      0.02,
+      0.05,
+      0.1
+    ],
+    "detector_candidates": [
+      0.02,
+      0.05,
+      0.1
+    ],
+    "rule": "tune: HOTA +0.05 or better, DetA nondecreasing, heavy Recall higher, CLEAR FP at most +10%"
+  },
+  "mahalanobis_squared_max": 5.9915,
+  "cosine_min": 0.8,
+  "baseline": {
+    "split": "tune",
+    "effective_low": 0.1,
+    "position_gate": false,
+    "appearance_gate": false,
+    "sequence": "COMBINED_SEQ",
+    "frames": 532,
+    "HOTA": 69.7375,
+    "IDF1": 83.7182,
+    "MOTA": 72.2815,
+    "IDSW": 38,
+    "CLR_TP": 10072,
+    "CLR_FP": 1027,
+    "CLR_FN": 2389,
+    "Frag": 109,
+    "DetA": 62.5899,
+    "heavy_gt": 2753,
+    "heavy_matched": 1390,
+    "heavy_recall_pct": 50.490374,
+    "unmatched_tracks": 1049
+  },
+  "position": {
+    "split": "tune",
+    "effective_low": 0.02,
+    "position_gate": true,
+    "appearance_gate": false,
+    "sequence": "COMBINED_SEQ",
+    "frames": 532,
+    "HOTA": 69.6346,
+    "IDF1": 83.2485,
+    "MOTA": 71.5914,
+    "IDSW": 38,
+    "CLR_TP": 10236,
+    "CLR_FP": 1277,
+    "CLR_FN": 2225,
+    "Frag": 91,
+    "DetA": 62.5668,
+    "heavy_gt": 2753,
+    "heavy_matched": 1485,
+    "heavy_recall_pct": 53.941155,
+    "unmatched_tracks": 1300
+  },
+  "appearance": {
+    "split": "tune",
+    "effective_low": 0.02,
+    "position_gate": true,
+    "appearance_gate": true,
+    "sequence": "COMBINED_SEQ",
+    "frames": 532,
+    "HOTA": 69.7363,
+    "IDF1": 83.6609,
+    "MOTA": 72.121,
+    "IDSW": 38,
+    "CLR_TP": 10088,
+    "CLR_FP": 1063,
+    "CLR_FN": 2373,
+    "Frag": 105,
+    "DetA": 62.5449,
+    "heavy_gt": 2753,
+    "heavy_matched": 1398,
+    "heavy_recall_pct": 50.780966,
+    "unmatched_tracks": 1085
+  },
+  "passed": false
+}

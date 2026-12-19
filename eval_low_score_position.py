@@ -30,12 +30,15 @@ def restrict_costs(costs, tracks, detections, kalman):
 
 
 class PositionGatedP3(CMCConditionalTracker):
+    def restrict_extra(self, costs, tracks, detections):
+        restrict_costs(costs, tracks, detections, self.kalman_filter)
+
     def _second_association(self, pool, remaining, detections, activated, refound, lost):
         tracks = [pool[i] for i in remaining if pool[i].state == TrackState.Tracked]
         if not tracks or not detections:
             return super()._second_association(pool, remaining, detections, activated, refound, lost)
         costs = matching.iou_distance(tracks, detections)
-        restrict_costs(costs, tracks, detections, self.kalman_filter)
+        self.restrict_extra(costs, tracks, detections)
         matches, unmatched, _ = matching.linear_assignment(costs, thresh=.5)
         self._apply_matches(matches, tracks, detections, activated, refound)
         for i in unmatched:
