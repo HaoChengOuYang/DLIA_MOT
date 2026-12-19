@@ -38,7 +38,7 @@ def gt_counts(rows, tracks):
     return (len(heavy), sum(tid in heavy for _, tid in found), len(candidates) - len(found))
 
 
-def run(split, levels, cfg, assoc, fast, downscale, protocol):
+def run(split, levels, cfg, assoc, fast, downscale, protocol, *, position_tracker=None):
     benchmark, source, specs = split_inputs(split)
     lengths = {name: n for name, n, _, _ in specs}
     assert sum(lengths.values()) == EXPECTED[split]
@@ -48,25 +48,30 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol):
     if stamp.exists() and json.loads(stamp.read_text()) != protocol:
         raise ValueError(f"Cached settings differ for {split}")
     stamp.write_text(json.dumps(protocol, indent=2) + "\n")
-    effective = sorted({max(pair) for pair in levels})
-    work = {th: directory / f"replay_{th:.2f}" for th in effective}
+    replays = sorted({(max(pair), False) for pair in levels})
+    if position_tracker is not None:
+        replays.append((min(LEVELS), True))
+    work = {(th, gated): directory / (f"position_{th:.2f}" if gated else f"replay_{th:.2f}")
+            for th, gated in replays}
     options = {**protocol["detector"], "conf": min(LEVELS)}
     high = cfg["tracker"]["track_high_thresh"]
     yolo = encoder = None
-    statistics = {th: {} for th in effective}
+    statistics = {key: {} for key in replays}
     for name, n, first, images in specs:
         print(f"{split} {name}: {n} frames", flush=True)
         rel_gt = f"gt/{name}/gt/gt.txt"
         ground_truth = load_gt(source / rel_gt)
         trackers = {}
-        for th in effective:
-            gt_dest = work[th] / rel_gt
+        for key in replays:
+            th, gated = key
+            gt_dest = work[key] / rel_gt
             gt_dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source / rel_gt, gt_dest)
             locked = dict(cfg, tracker={**cfg["tracker"], "track_low_thresh": th})
-            trackers[th] = CMCConditionalTracker(locked, **fast, conditional=True)
-            trackers[th].policy_name = assoc["policy"]
-            statistics[th][name] = np.zeros(3, dtype=int)
+            tracker_class = position_tracker if gated else CMCConditionalTracker
+            trackers[key] = tracker_class(locked, **fast, conditional=True)
+            trackers[key].policy_name = assoc["policy"]
+            statistics[key][name] = np.zeros(3, dtype=int)
 
         chunks = [directory / f"{name}_{lo+1:06}.npz" for lo in range(0, n, CHUNK)]
         # Camera compensation is stateful. Rebuild the sequence if any chunk is missing.
@@ -77,10 +82,10 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol):
             gmc = GMC(method="sparseOptFlow", downscale=downscale)
         with ExitStack() as stack:
             streams = {}
-            for th in effective:
-                target = work[th] / "trackers/P3/data" / f"{name}.txt"
+            for key in replays:
+                target = work[key] / "trackers/P3/data" / f"{name}.txt"
                 target.parent.mkdir(parents=True, exist_ok=True)
-                streams[th] = stack.enter_context(target.open("w"))
+                streams[key] = stack.enter_context(target.open("w"))
             for lo, path in zip(range(0, n, CHUNK), chunks, strict=True):
                 size = min(CHUNK, n - lo)
                 if rebuild:
@@ -107,13 +112,14 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol):
                     frame = lo + i + 1
                     part = slice(offsets[i], offsets[i+1])
                     frame_boxes, frame_vectors = boxes[part], vectors[part]
-                    for th, tracker in trackers.items():
+                    for key, tracker in trackers.items():
+                        th, _ = key
                         keep = above_detector(frame_boxes[:, 4], th) & (frame_boxes[:, 4] > th)
                         tracker.features = frame_vectors[keep]
                         tracker.current_warp = warp
                         tracks = tracker.update(Boxes(frame_boxes[keep], (1, 1)), None)
-                        write_tracks(streams[th], frame, tracks)
-                        statistics[th][name] += gt_counts(ground_truth[frame], tracks)
+                        write_tracks(streams[key], frame, tracks)
+                        statistics[key][name] += gt_counts(ground_truth[frame], tracks)
                 print(f"  {lo+size}/{n}", flush=True)
     del yolo, encoder
     torch.cuda.empty_cache()
@@ -130,8 +136,11 @@ def run(split, levels, cfg, assoc, fast, downscale, protocol):
             scored[th].append(dict(**row, DetA=round(deta["COMBINED" if sequence == "COMBINED_SEQ" else sequence], 4),
                                   heavy_gt=gt, heavy_matched=hits, heavy_recall_pct=round(100*hits/gt, 6) if gt else None,
                                   unmatched_tracks=fp))
-    return [dict(split=split, detector_conf=d, track_low_thresh=l, effective_low=max(d,l), **row)
-            for d, l in levels for row in scored[max(d,l)]]
+    if position_tracker is None:
+        return [dict(split=split, detector_conf=d, track_low_thresh=l, effective_low=max(d,l), **row)
+                for d, l in levels for row in scored[max(d,l), False]]
+    return [dict(split=split, effective_low=th, position_gate=gated, **row)
+            for (th, gated), scores in scored.items() for row in scores]
 
 
 def main():
