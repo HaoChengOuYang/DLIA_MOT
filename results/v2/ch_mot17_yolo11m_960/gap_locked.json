@@ -1,0 +1,5 @@
+{
+  "gap": 10,
+  "gain_hota": 0.23780000000000712,
+  "gap_source": "runs\\v2\\cache\\ch_mot17_yolo11m_960\\tune"
+}

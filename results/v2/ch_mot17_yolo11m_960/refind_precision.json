@@ -1,0 +1,26 @@
+{
+  "B1′+refind": {
+    "total": 157,
+    "correct": 48,
+    "unmatched": 81,
+    "precision": 0.3057324840764331
+  },
+  "P2′": {
+    "total": 122,
+    "correct": 40,
+    "unmatched": 62,
+    "precision": 0.32786885245901637
+  },
+  "B1′+CMC+refind": {
+    "total": 95,
+    "correct": 23,
+    "unmatched": 51,
+    "precision": 0.24210526315789474
+  },
+  "P3′": {
+    "total": 79,
+    "correct": 22,
+    "unmatched": 42,
+    "precision": 0.27848101265822783
+  }
+}

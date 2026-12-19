@@ -20,3 +20,9 @@ runs/detect/mot17_yolo11s/*
 !runs/detect/mot17_yolo11s/weights/
 runs/detect/mot17_yolo11s/weights/*
 !runs/detect/mot17_yolo11s/weights/best.pt
+
+# v2 per-run bulk outputs (tracks, GT copies, TrackEval trees) stay local; summaries are committed
+results/v2/*/*/tracks/
+results/v2/*/*/trackers/
+results/v2/*/*/gt/
+results/v2/*/*/groups/

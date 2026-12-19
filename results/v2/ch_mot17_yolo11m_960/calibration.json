@@ -1,0 +1,11 @@
+{
+  "tau_veto": 0.3392971396446227,
+  "tau_refind": 0.2663072347640991,
+  "refind_pos_accept": 0.38333333333333336,
+  "counts": {
+    "veto_pos": 9830,
+    "refind_pos": 60,
+    "neg": 281621
+  },
+  "calibration_source": "runs\\v2\\cache\\ch_mot17_yolo11m_960\\tune"
+}

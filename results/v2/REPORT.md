@@ -1,0 +1,151 @@
+# v2 tracker study: final results
+
+Branch `opt/v2`. Design: `docs/superpowers/specs/2026-12-18-tracker-optimization-design.md`.
+All numbers are TrackEval on the MOT17 half-val test split (2,659 frames, 50–100% of each of the
+seven FRCNN sequences) unless stated otherwise. Every test configuration below was run exactly once
+by `replay_v2.py final`; all settings were selected on the tune split (40–50%, 532 frames).
+
+## 1. Setup
+
+- **Detector (locked on tune, 2026-12-19):** `ch_mot17_yolo11m_960` (YOLO11m, CrowdHuman → MOT17
+  0–40% + CrowdHuman, 960 px, `global960`), weights `5928ae23…`. Chosen among three CrowdHuman
+  detectors by tune B0 HOTA at 0.25/0.25 with fps forced to 30
+  ([detector_choice.json](ch_mot17_yolo11m_960/detector_choice.json)):
+
+  | Detector | Tune detection F1 | Tune B0 HOTA |
+  |---|---:|---:|
+  | `v2_crowdhuman_mot17_960` (YOLO11s, one stage, classes 1/2/7) | 81.70 | 64.72 |
+  | `ch_mot17_yolo11s_960` (YOLO11s, two stage) | 83.36 | 66.00 |
+  | **`ch_mot17_yolo11m_960` (YOLO11m, two stage)** | **84.82** | **67.52** |
+
+- **ReID:** frozen MSMT17 OSNet x1.0 (`48df972f…`), same as the locked study.
+- **Parity:** with every v2 feature off and fps forced to 30, the v2 tracker reproduces the locked
+  B0, B1, P1, P2 and P3 test tracks byte for byte (`replay_v2.py parity`).
+- **Camera-motion compensation:** sparse optical flow at half resolution, similarity transform,
+  0 fallbacks; fixed cameras (02/04/09) show < 0.32 px median motion ([cmc_output.txt](cmc_output.txt)).
+
+## 2. Locked settings (tune only)
+
+| Setting | 11m detector | Old 640 detector |
+|---|---:|---:|
+| `track_high_thresh` / `new_track_thresh` (F2, B0 grid) | 0.45 / 0.55 | 0.35 / 0.55 |
+| τ_veto (99th pct. same-ID next-frame distance) | 0.339 | 0.342 |
+| τ_refind (1st pct. different-ID distance) | 0.266 | 0.264 |
+| Calibration pairs: same-ID / re-appearance / different-ID | 9,830 / 60 / 281,621 | 9,037 / 100 / 253,610 |
+| Re-find radius ρ (box heights) | 2 | 1 |
+| Interpolation cap G (frames) | 10 | 20 |
+
+Lost-track buffer F1 = round(fps/30 × 30) frames (14 for MOT17-05, 25 for MOT17-13); re-find
+lifetime 2 s, stage-1 lost age 1 s when re-find is on. Tune grids: `results/v2/<tag>/*_tune.csv`.
+
+## 3. Main online table (11m detector)
+
+| Row | What it adds | HOTA | DetA | AssA | IDF1 | MOTA | IDSW | Δ HOTA |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| B0 | ByteTrack + F1 + F2 | 58.29 | 56.81 | 60.90 | 68.71 | 62.58 | 228 | — |
+| B1′ | + OSNet gated fusion + veto (F3) | 58.94 | 56.24 | 62.84 | 69.98 | 61.91 | 331 | +0.64 vs B0 |
+| P1 | B1′ + motion states (no CMC) | 58.90 | 56.24 | 62.77 | 69.95 | 61.91 | 329 | −0.03 vs B1′ |
+| B1′+CMC | B1′ + CMC | 59.71 | 56.52 | 64.16 | 71.57 | 62.28 | 295 | +0.78 vs B1′ |
+| P1′ | B1′+CMC + motion states (PROP 1) | 59.76 | 56.53 | 64.25 | 71.61 | 62.27 | 294 | +0.05 vs B1′+CMC |
+| P2 | B1′ + protected memory | 58.51 | 56.24 | 61.99 | 69.38 | 61.99 | 311 | −0.42 vs B1′ |
+| B1′+refind | B1′ + appearance re-find | 59.99 | 56.49 | 64.78 | 72.57 | 62.22 | 293 | +1.05 vs B1′ |
+| P2′ | P2 + re-find (PROP 2) | 59.30 | 56.42 | 63.41 | 71.52 | 62.18 | 272 | −0.69 vs B1′+refind |
+| **B1′+CMC+refind** | CMC + re-find | **60.34** | 56.65 | **65.36** | **73.28** | 62.41 | 269 | **+2.05 vs B0** |
+| P3′ | CMC + motion + protection + re-find | 59.49 | 56.69 | 63.53 | 71.57 | 62.31 | 274 | −0.86 vs B1′+CMC+refind |
+
+Offline (interpolation of gaps ≤ G inside each track; not comparable with online rows):
+
+| Row | HOTA | IDF1 | MOTA | IDSW | Δ HOTA vs online |
+|---|---:|---:|---:|---:|---:|
+| B0 + interp | 58.76 | 69.17 | 63.38 | 205 | +0.47 |
+| P3′ + interp | 60.11 | 72.20 | 63.25 | 231 | +0.63 |
+
+## 4. Old 640 detector (tracker gain on the locked study's detector)
+
+| Row | HOTA | AssA | IDF1 | MOTA | IDSW |
+|---|---:|---:|---:|---:|---:|
+| Locked B0 (0.25/0.25, all sequences at 30 fps) | 45.96 | — | 53.52 | 40.51 | 697 |
+| Locked P3 | 46.28 | — | 54.48 | 40.62 | 635 |
+| v2 B0 (F1 + F2) | 47.89 | 50.57 | 57.16 | 45.76 | 389 |
+| v2 P3′ | 49.46 | 54.16 | 59.93 | 45.05 | 440 |
+
+## 5. MOT20 transfer (old 640 cache, old640 locks, no MOT20 tuning)
+
+| Row | HOTA | AssA | IDF1 | MOTA | IDSW |
+|---|---:|---:|---:|---:|---:|
+| B0 | 17.40 | 22.33 | 21.63 | 16.58 | 3,262 |
+| P3′ | 18.10 | 24.06 | 22.87 | 16.46 | 3,477 |
+
+The 640 MOT17-only detector misses most MOT20 pedestrians (FN ≈ 923k), so these rows test transfer
+of the tracker, not overall MOT20 performance. A MOT20 cache from the 11m detector was not built.
+
+## 6. Diagnostics (11m detector)
+
+**Static vs moving cameras** (static = 02/04/09, moving = 05/10/11/13; [camera_groups.csv](ch_mot17_yolo11m_960/camera_groups.csv)):
+
+| Row | Static HOTA | Moving HOTA |
+|---|---:|---:|
+| B0 | 60.57 | 52.83 |
+| B1′ | 61.34 | 53.15 |
+| B1′+CMC | 61.13 | 56.38 |
+| B1′+refind | 61.71 | 55.90 |
+| B1′+CMC+refind | 61.60 | 57.42 |
+| P3′ | 60.50 | 57.13 |
+
+CMC's gain is almost entirely on moving cameras (+3.2 HOTA), as intended.
+
+**Visibility-dip recovery** (96 GT events where visibility goes ≥ 0.7 → < 0.3 → ≥ 0.7; same ID kept,
+[recovery.csv](ch_mot17_yolo11m_960/recovery/recovery.csv)): B0 43.8%, B1′ 45.8%, B1′+CMC 50.0%,
+B1′+refind 58.3%, B1′+CMC+refind 59.4%, P3′ 52.1%. Old detector: B0 30.2% → P3′ 40.6%.
+
+**Re-find audit** (GT ID at the last frame before loss vs at the re-find frame, IoU ≥ 0.5;
+[refind_precision.json](ch_mot17_yolo11m_960/refind_precision.json)):
+
+| Row | Re-finds | Same GT ID | Unresolved | Correct among resolved |
+|---|---:|---:|---:|---:|
+| B1′+refind | 157 | 48 | 81 | 63% |
+| P2′ | 122 | 40 | 62 | 67% |
+| B1′+CMC+refind | 95 | 23 | 51 | 52% |
+| P3′ | 79 | 22 | 42 | 59% |
+| P3′ (old 640) | 161 | 24 | 122 | 62% |
+
+## 7. Findings
+
+1. **What works on the strong detector:** OSNet with the appearance veto (+0.64 HOTA over B0), CMC
+   (+0.78, concentrated on moving cameras) and appearance re-find (+1.05 on B1′, +0.63 on top of CMC).
+   The best online row, B1′+CMC+refind, reaches **60.34 HOTA / 73.28 IDF1**, +2.05 HOTA and +4.57
+   IDF1 over the tuned B0.
+2. **PROP 1 (motion states)** adds ≈ 0 on the strong detector (−0.03 without CMC, +0.05 with CMC).
+3. **PROP 2 (protected memory)** costs 0.4–0.9 HOTA on the strong detector in every pairing (P2 vs
+   B1′, P2′ vs B1′+refind, P3′ vs B1′+CMC+refind). Its policy constants come from the locked study on
+   the 640 detector and were not re-tuned.
+4. **On the old 640 detector** the full method still helps: v2 P3′ is +1.57 HOTA over v2 B0 and +3.18
+   over the locked P3; F1+F2 alone add +1.93 HOTA over the locked B0.
+5. **Re-find is useful but imperfect:** among re-finds whose endpoints match GT, 52–67% keep the
+   same person; the rest attach a different person.
+
+## 8. Test exposure (disclosure)
+
+- The MOT17 test half was viewed before this study's tuning (locked association study, PR #2).
+- The three candidate detectors had already been evaluated on MOT17 test and MOT20 in a teammate's
+  experiments (`codex/b0-b1-tracking`, Exp B–E); this study chose among them on tune only.
+- Interpolation (`a4a2219`) and a re-find variant (from `4c595b6`) were also evaluated on MOT17
+  test and MOT20 on that branch (commits `359eecb`, `0c73537`) before these final runs.
+- Within this study each configuration above was run on test exactly once; locks are recorded per
+  row in `results/v2/<tag>/<row>/locks_used.json`.
+
+## 9. Reproduce
+
+```powershell
+.venv\Scripts\python.exe replay_v2.py parity
+.venv\Scripts\python.exe replay_v2.py f2 --cache runs/v2/cache/ch_mot17_yolo11m_960/tune
+.venv\Scripts\python.exe calibrate.py --cache runs/v2/cache/ch_mot17_yolo11m_960/tune
+.venv\Scripts\python.exe replay_v2.py rho --cache runs/v2/cache/ch_mot17_yolo11m_960/tune
+.venv\Scripts\python.exe replay_v2.py gap --cache runs/v2/cache/ch_mot17_yolo11m_960/tune
+.venv\Scripts\python.exe replay_v2.py final --cache runs/v2/cache/ch_mot17_yolo11m_960/test --tag ch_mot17_yolo11m_960 --rows B0 B1p P1 B1p_CMC P1p P2 B1p_refind P2p B1p_CMC_refind P3p --offline
+.venv\Scripts\python.exe replay_v2.py final --cache runs/v2/cache/old640/test --tag old640 --rows B0 P3p
+.venv\Scripts\python.exe replay_v2.py mot20 --cache runs/v2/cache/mot20_640/all --locks-from old640
+```
+
+Per-run tracks, GT copies and TrackEval outputs stay local (`results/v2/<tag>/<row>/{tracks,trackers,gt,groups}`
+are git-ignored); summaries, locks and per-row metrics are committed.

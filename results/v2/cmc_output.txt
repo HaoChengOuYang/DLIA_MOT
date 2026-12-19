@@ -1,0 +1,23 @@
+=== MOT17 tune ===
+MOT17-02-FRCNN frames=60 median|t|=0.162px median|s-1|=0.00004 fallbacks=0
+MOT17-04-FRCNN frames=105 median|t|=0.192px median|s-1|=0.00008 fallbacks=0
+MOT17-05-FRCNN frames=84 median|t|=6.287px median|s-1|=0.00669 fallbacks=0
+MOT17-09-FRCNN frames=52 median|t|=0.256px median|s-1|=0.00035 fallbacks=0
+MOT17-10-FRCNN frames=66 median|t|=5.058px median|s-1|=0.00307 fallbacks=0
+MOT17-11-FRCNN frames=90 median|t|=3.283px median|s-1|=0.00187 fallbacks=0
+MOT17-13-FRCNN frames=75 median|t|=4.585px median|s-1|=0.00464 fallbacks=0
+
+=== MOT17 test ===
+MOT17-02-FRCNN frames=300 median|t|=0.183px median|s-1|=0.00005 fallbacks=0
+MOT17-04-FRCNN frames=525 median|t|=0.182px median|s-1|=0.00005 fallbacks=0
+MOT17-05-FRCNN frames=419 median|t|=5.067px median|s-1|=0.00724 fallbacks=0
+MOT17-09-FRCNN frames=263 median|t|=0.314px median|s-1|=0.00039 fallbacks=0
+MOT17-10-FRCNN frames=327 median|t|=3.379px median|s-1|=0.00273 fallbacks=0
+MOT17-11-FRCNN frames=450 median|t|=4.643px median|s-1|=0.00177 fallbacks=0
+MOT17-13-FRCNN frames=375 median|t|=14.423px median|s-1|=0.00618 fallbacks=0
+
+=== MOT20 all ===
+MOT20-02 frames=2782 median|t|=0.713px median|s-1|=0.00054 fallbacks=0
+MOT20-01 frames=429 median|t|=0.863px median|s-1|=0.00029 fallbacks=0
+MOT20-03 frames=2405 median|t|=0.974px median|s-1|=0.00108 fallbacks=0
+MOT20-05 frames=3315 median|t|=0.449px median|s-1|=0.00038 fallbacks=0

@@ -1,0 +1,5 @@
+{
+  "track_high": 0.45,
+  "new_track": 0.55,
+  "f2_source": "runs\\v2\\cache\\ch_mot17_yolo11m_960\\tune"
+}

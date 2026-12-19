@@ -1,0 +1,33 @@
+{
+  "chosen": "ch_mot17_yolo11m_960",
+  "decided_by": "user, 2026-12-19",
+  "rule": "tune B0 HOTA at track_high=new_track=0.25, fps forced to 30, global960, same OSNet",
+  "weights_sha256": "5928ae237650794c48b2f3fcfb279032a22a7ccaaecd34f20f2652d09b9cd993",
+  "tune_B0": {
+    "new": {
+      "HOTA": "64.723",
+      "IDF1": "76.7157",
+      "MOTA": "63.8312",
+      "IDSW": "140",
+      "CLR_FP": "1999",
+      "CLR_FN": "2368"
+    },
+    "ch_mot17_yolo11s_960": {
+      "HOTA": "66.0033",
+      "IDF1": "78.2685",
+      "MOTA": "68.4616",
+      "IDSW": "126",
+      "CLR_FP": "1396",
+      "CLR_FN": "2408"
+    },
+    "ch_mot17_yolo11m_960": {
+      "HOTA": "67.5238",
+      "IDF1": "80.2998",
+      "MOTA": "71.2142",
+      "IDSW": "120",
+      "CLR_FP": "1214",
+      "CLR_FN": "2253"
+    }
+  },
+  "note": "Only tune was used for this choice. 竣丞's Exp B-E had already reported test numbers for these detectors; disclose."
+}

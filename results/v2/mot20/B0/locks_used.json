@@ -1,0 +1,20 @@
+{
+  "track_high": 0.35,
+  "new_track": 0.55,
+  "f2_source": "runs\\v2\\cache\\old640\\tune",
+  "tau_veto": 0.3418560314178465,
+  "tau_refind": 0.2640049332380295,
+  "refind_pos_accept": 0.54,
+  "counts": {
+    "veto_pos": 9037,
+    "refind_pos": 100,
+    "neg": 253610
+  },
+  "calibration_source": "runs\\v2\\cache\\old640\\tune",
+  "rho": 1.0,
+  "rho_source": "runs\\v2\\cache\\old640\\tune",
+  "gap": 20,
+  "gain_hota": 0.5167999999999964,
+  "gap_source": "runs\\v2\\cache\\old640\\tune",
+  "locks_from": "old640"
+}

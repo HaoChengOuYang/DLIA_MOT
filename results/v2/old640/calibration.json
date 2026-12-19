@@ -1,0 +1,11 @@
+{
+  "tau_veto": 0.3418560314178465,
+  "tau_refind": 0.2640049332380295,
+  "refind_pos_accept": 0.54,
+  "counts": {
+    "veto_pos": 9037,
+    "refind_pos": 100,
+    "neg": 253610
+  },
+  "calibration_source": "runs\\v2\\cache\\old640\\tune"
+}
