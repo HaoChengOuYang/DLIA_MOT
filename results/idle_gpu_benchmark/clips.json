@@ -1,0 +1,282 @@
+{
+  "created_at": "2026-12-19T23:36:08+0800",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.14.1+cu126",
+  "tensorrt": "11.5.0.63",
+  "timing_scope": "End-to-end per frame: cv2.imread(JPEG) -> detector inference (full 1280 or full 1280 + 2x2 768 tile fusion) -> torch.cuda.synchronize -> OSNet FastEncoder (FP16 CUDA Graph, conditional) + GMC(sparseOptFlow, d4) + P3 update -> torch.cuda.synchronize. File writing, GT matching, and TrackEval are excluded. Warmup frames excluded.",
+  "memory_notes": {
+    "device_wide_nvidia_smi": "Samples total GPU memory.used across ALL processes (desktop GUI, TensorRT engines/buffers, PyTorch, CUDA context) every 100 ms.",
+    "pytorch_allocator": "torch.cuda.max_memory_allocated / max_memory_reserved measured after warmup reset; covers ONLY PyTorch-managed memory and excludes TensorRT-owned buffers."
+  },
+  "warmup_frames_per_clip": 20,
+  "timed_frames_per_clip": 120,
+  "total_timed_frames_per_run": 240,
+  "hashes": {
+    "yolo_weights": "5928ae237650794c48b2f3fcfb279032a22a7ccaaecd34f20f2652d09b9cd993",
+    "osnet_weights": "48df972f72887b95cf3b43b3a07c3a7d2398381aea0f9cae64a7ef11d512b727",
+    "trt_full_engine": "cf5f797432e88fc99e4830ab315af08307bb3c96ae8a9210ab1f0e76f36cb5cc",
+    "trt_tiles_engine": "93f9f590206abe8dd32cbd2739bed38ea1c185dcad449671f19317f55a3b5f94",
+    "fusion_lock_json": "86f0ef63b483c3aa5cde04f593fce2c183e652a5379c2a4b11ca12e5441192dd",
+    "trt_protocol_json": "7b73b88dc7b592a91431a861d0240d1cc74355dba425134d4c0366d3fc443b12"
+  },
+  "locked_settings": {
+    "full_imgsz": 1280,
+    "tile_mode": {
+      "columns": 2,
+      "rows": 2,
+      "overlap": 0.25,
+      "imgsz": 768
+    },
+    "gate": {
+      "score": 0.45,
+      "duplicate_iou": 0.5
+    },
+    "contained_fraction": 0.8,
+    "small_height": 64,
+    "detector": {
+      "conf": 0.1,
+      "iou": 0.7,
+      "classes": [
+        0
+      ],
+      "max_det": 300
+    },
+    "tracker": {
+      "tracker_type": "bytetrack",
+      "track_high_thresh": 0.45,
+      "track_low_thresh": 0.1,
+      "new_track_thresh": 0.45,
+      "track_buffer": 30,
+      "match_thresh": 0.8,
+      "fuse_score": true
+    },
+    "policy": "gated",
+    "reid_weight": 0.15,
+    "reid_alpha": 0.1,
+    "gmc_downscale": 4,
+    "fast_reid": {
+      "clear_iou": 0.6,
+      "refresh_stride": 10
+    }
+  },
+  "clips": {
+    "mot17_test": [
+      {
+        "sequence": "MOT17-02-FRCNN",
+        "dir": "data/raw/MOT17/train/MOT17-02-FRCNN/img1",
+        "orig_start": 301,
+        "orig_end": 440,
+        "warmup_frames": 20,
+        "timed_orig_start": 321,
+        "timed_orig_end": 440,
+        "note": "1920x1080 static camera, high small-person count"
+      },
+      {
+        "sequence": "MOT17-10-FRCNN",
+        "dir": "data/raw/MOT17/train/MOT17-10-FRCNN/img1",
+        "orig_start": 328,
+        "orig_end": 467,
+        "warmup_frames": 20,
+        "timed_orig_start": 348,
+        "timed_orig_end": 467,
+        "note": "1920x1080 moving camera, high small-person count"
+      }
+    ],
+    "mot20": [
+      {
+        "sequence": "MOT20-03",
+        "dir": "data/raw/MOT20/train/MOT20-03/img1",
+        "orig_start": 1,
+        "orig_end": 140,
+        "warmup_frames": 20,
+        "timed_orig_start": 21,
+        "timed_orig_end": 140,
+        "note": "1173x880 high small-person density"
+      },
+      {
+        "sequence": "MOT20-05",
+        "dir": "data/raw/MOT20/train/MOT20-05/img1",
+        "orig_start": 1,
+        "orig_end": 140,
+        "warmup_frames": 20,
+        "timed_orig_start": 21,
+        "timed_orig_end": 140,
+        "note": "1654x1080 very dense crowd"
+      }
+    ]
+  },
+  "rotated_schedule": {
+    "round_1": [
+      "pytorch_full_1280",
+      "pytorch_fusion",
+      "tensorrt_full_1280",
+      "tensorrt_fusion"
+    ],
+    "round_2": [
+      "pytorch_fusion",
+      "tensorrt_full_1280",
+      "tensorrt_fusion",
+      "pytorch_full_1280"
+    ],
+    "round_3": [
+      "tensorrt_full_1280",
+      "tensorrt_fusion",
+      "pytorch_full_1280",
+      "pytorch_fusion"
+    ]
+  },
+  "alignment_check": [
+    {
+      "dataset": "mot17_test",
+      "sequence": "MOT17-02-FRCNN",
+      "orig_frame": 301,
+      "orig_hw": [
+        1080,
+        1920
+      ],
+      "kind": "full",
+      "batch": 1,
+      "letterbox_hwc": [
+        736,
+        1280,
+        3
+      ],
+      "pt_trt_match": true,
+      "pt_det_count": 42,
+      "trt_det_count": 42
+    },
+    {
+      "dataset": "mot17_test",
+      "sequence": "MOT17-02-FRCNN",
+      "orig_frame": 301,
+      "orig_hw": [
+        1080,
+        1920
+      ],
+      "kind": "tiles",
+      "batch": 4,
+      "letterbox_hwc": [
+        448,
+        768,
+        3
+      ],
+      "pt_trt_match": true,
+      "pt_det_count": 81,
+      "trt_det_count": 79
+    },
+    {
+      "dataset": "mot17_test",
+      "sequence": "MOT17-10-FRCNN",
+      "orig_frame": 328,
+      "orig_hw": [
+        1080,
+        1920
+      ],
+      "kind": "full",
+      "batch": 1,
+      "letterbox_hwc": [
+        736,
+        1280,
+        3
+      ],
+      "pt_trt_match": true,
+      "pt_det_count": 26,
+      "trt_det_count": 26
+    },
+    {
+      "dataset": "mot17_test",
+      "sequence": "MOT17-10-FRCNN",
+      "orig_frame": 328,
+      "orig_hw": [
+        1080,
+        1920
+      ],
+      "kind": "tiles",
+      "batch": 4,
+      "letterbox_hwc": [
+        448,
+        768,
+        3
+      ],
+      "pt_trt_match": true,
+      "pt_det_count": 29,
+      "trt_det_count": 28
+    },
+    {
+      "dataset": "mot20",
+      "sequence": "MOT20-03",
+      "orig_frame": 1,
+      "orig_hw": [
+        880,
+        1173
+      ],
+      "kind": "full",
+      "batch": 1,
+      "letterbox_hwc": [
+        960,
+        1280,
+        3
+      ],
+      "pt_trt_match": true,
+      "pt_det_count": 78,
+      "trt_det_count": 78
+    },
+    {
+      "dataset": "mot20",
+      "sequence": "MOT20-03",
+      "orig_frame": 1,
+      "orig_hw": [
+        880,
+        1173
+      ],
+      "kind": "tiles",
+      "batch": 4,
+      "letterbox_hwc": [
+        608,
+        768,
+        3
+      ],
+      "pt_trt_match": true,
+      "pt_det_count": 106,
+      "trt_det_count": 107
+    },
+    {
+      "dataset": "mot20",
+      "sequence": "MOT20-05",
+      "orig_frame": 1,
+      "orig_hw": [
+        1080,
+        1654
+      ],
+      "kind": "full",
+      "batch": 1,
+      "letterbox_hwc": [
+        864,
+        1280,
+        3
+      ],
+      "pt_trt_match": true,
+      "pt_det_count": 206,
+      "trt_det_count": 206
+    },
+    {
+      "dataset": "mot20",
+      "sequence": "MOT20-05",
+      "orig_frame": 1,
+      "orig_hw": [
+        1080,
+        1654
+      ],
+      "kind": "tiles",
+      "batch": 4,
+      "letterbox_hwc": [
+        512,
+        768,
+        3
+      ],
+      "pt_trt_match": true,
+      "pt_det_count": 287,
+      "trt_det_count": 288
+    }
+  ]
+}
