@@ -1,0 +1,39 @@
+{
+  "detector": {
+    "mode": "multiscale",
+    "selector": "Tune high-score candidate F1 at IoU 0.50",
+    "weights_sha256": "4907e97c7ad6b55ed2efe171628b4dc68c255f278d9435738f0468e29762b623",
+    "settings": {
+      "conf": 0.1,
+      "iou": 0.7,
+      "classes": [
+        0
+      ],
+      "max_det": 300
+    },
+    "high_threshold": 0.25,
+    "fusion_nms": 0.55,
+    "tile_fraction": 0.6,
+    "tile_border_px": 4
+  },
+  "lengths": {
+    "MOT17-02-FRCNN": 300,
+    "MOT17-04-FRCNN": 525,
+    "MOT17-05-FRCNN": 419,
+    "MOT17-09-FRCNN": 263,
+    "MOT17-10-FRCNN": 327,
+    "MOT17-11-FRCNN": 450,
+    "MOT17-13-FRCNN": 375
+  },
+  "replacement_detections_sha256": {
+    "MOT17-02-FRCNN": "00071b46a75b2d9a022200903130507804610adfbe9dd5d0520a04482dcfff68",
+    "MOT17-04-FRCNN": "ae595c3ee6bd16249dc3d277ec736c67cde7745a70c0e5d21a42fffe935d3c6c",
+    "MOT17-05-FRCNN": "2a406710adec4bc1654fe5c7a624fcef24c103473a91c1ccc1f15fc2999e19ee",
+    "MOT17-09-FRCNN": "efde39eacc99bf49a19bb5d2330ffebd4fd1292633958a2aa2effcafe2d42363",
+    "MOT17-10-FRCNN": "65e1fed58d6fea5b97280015c9ec995c3a9a3af72d67df2d556d7da1ae12f492",
+    "MOT17-11-FRCNN": "fe4972e967072e6dec11e33c6f91081c2a02bde2de6acd7a2ca6a4fbecb30c71",
+    "MOT17-13-FRCNN": "4ffbdbc00c938c6e511e71e815b98c165dc5e37571e278049cd1e60cf693a45b"
+  },
+  "locked_p3_config_sha256": "3df845954f7bdb1f51c38e5b2197dccaaf302715995b38d06f373d60a495381e",
+  "locked_association_sha256": "285d72f543ade46cd68cabeef5b60cdbcbf9af204b52f83ca8125464da2ae6e9"
+}

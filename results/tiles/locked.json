@@ -1,0 +1,43 @@
+{
+  "weights_sha256": "5928ae237650794c48b2f3fcfb279032a22a7ccaaecd34f20f2652d09b9cd993",
+  "osnet_sha256": "48df972f72887b95cf3b43b3a07c3a7d2398381aea0f9cae64a7ef11d512b727",
+  "precision": "fp16",
+  "tracker": {
+    "tracker_type": "bytetrack",
+    "track_high_thresh": 0.45,
+    "track_low_thresh": 0.1,
+    "new_track_thresh": 0.45,
+    "track_buffer": 30,
+    "match_thresh": 0.8,
+    "fuse_score": true
+  },
+  "policy": "gated",
+  "reid_weight": 0.15,
+  "reid_alpha": 0.1,
+  "gmc_downscale": 4,
+  "fast_reid": {
+    "clear_iou": 0.6,
+    "refresh_stride": 10
+  },
+  "detector": {
+    "conf": 0.1,
+    "iou": 0.7,
+    "classes": [
+      0
+    ],
+    "max_det": 300
+  },
+  "small_height": 64,
+  "warmup": 20,
+  "source_sha256": "2b37ccbcd5eebe8bd0225228dab906504420ce43941e9cbc926fc53bbe9fdd66",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.14.1+cu126",
+  "mode": {
+    "columns": 2,
+    "rows": 2,
+    "overlap": 0.25,
+    "imgsz": 768
+  },
+  "tag": "grid_2x2_o25",
+  "rule": "MOT17 tune: highest small Recall, then detector precision, then detector FPS"
+}

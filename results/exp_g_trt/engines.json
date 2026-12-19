@@ -1,0 +1,20 @@
+{
+  "yolo11s": {
+    "pt_path": "runs\\detect\\ch_mot17_yolo11s_960\\weights\\best.pt",
+    "pt_sha256": "12aaf4c2aaeda3a6c330da03bb400e10bd27de4265e2d6bc51363273e9aaa467",
+    "pt_mb": 18.32,
+    "engine_path": "runs\\detect\\ch_mot17_yolo11s_960\\weights\\best.engine",
+    "engine_sha256": "de9f5ac1164c2c9e2d9fb2a638b37f0b00f8d3959e76d5b2b78a2ad92363d8d0",
+    "engine_mb": 184.37,
+    "dummy_verify": "ok"
+  },
+  "yolo11m": {
+    "pt_path": "runs\\detect\\ch_mot17_yolo11m_960\\weights\\best.pt",
+    "pt_sha256": "5928ae237650794c48b2f3fcfb279032a22a7ccaaecd34f20f2652d09b9cd993",
+    "pt_mb": 38.67,
+    "engine_path": "runs\\detect\\ch_mot17_yolo11m_960\\weights\\best.engine",
+    "engine_sha256": "91f0fa7c123a9de877dbd7e7e0c9974d6952a10bb3d4d88ee76f953bb302ef64",
+    "engine_mb": 352.22,
+    "dummy_verify": "ok"
+  }
+}

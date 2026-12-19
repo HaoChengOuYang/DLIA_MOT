@@ -1,0 +1,458 @@
+{
+  "rule": {
+    "margin_frac": 0.01,
+    "confirm": 2,
+    "extent_tol": 0.0
+  },
+  "selection": "train split GT (frames 1..floor(0.4 N))",
+  "sequences": {
+    "MOT17-02-FRCNN": {
+      "camera": "static",
+      "train_frames": 240,
+      "seqLength": 600,
+      "imWidth": 1920,
+      "imHeight": 1080,
+      "frameRate": 30,
+      "lines": {
+        "horizontal": {
+          "name": "horizontal_75",
+          "points": [
+            38.4,
+            810.0,
+            1881.6,
+            810.0
+          ],
+          "train_crossings": {
+            "IN": 5,
+            "OUT": 0
+          },
+          "top3": [
+            [
+              "horizontal_75",
+              5
+            ],
+            [
+              "horizontal_70",
+              4
+            ],
+            [
+              "horizontal_65",
+              2
+            ]
+          ]
+        },
+        "vertical": {
+          "name": "vertical_40",
+          "points": [
+            768.0,
+            1058.4,
+            768.0,
+            21.6
+          ],
+          "train_crossings": {
+            "IN": 7,
+            "OUT": 0
+          },
+          "top3": [
+            [
+              "vertical_40",
+              7
+            ],
+            [
+              "vertical_50",
+              7
+            ],
+            [
+              "vertical_45",
+              5
+            ]
+          ]
+        }
+      }
+    },
+    "MOT17-04-FRCNN": {
+      "camera": "static",
+      "train_frames": 420,
+      "seqLength": 1050,
+      "imWidth": 1920,
+      "imHeight": 1080,
+      "frameRate": 30,
+      "lines": {
+        "horizontal": {
+          "name": "horizontal_30",
+          "points": [
+            38.4,
+            324.0,
+            1881.6,
+            324.0
+          ],
+          "train_crossings": {
+            "IN": 5,
+            "OUT": 7
+          },
+          "top3": [
+            [
+              "horizontal_30",
+              12
+            ],
+            [
+              "horizontal_35",
+              12
+            ],
+            [
+              "horizontal_25",
+              9
+            ]
+          ]
+        },
+        "vertical": {
+          "name": "vertical_25",
+          "points": [
+            480.0,
+            1058.4,
+            480.0,
+            21.6
+          ],
+          "train_crossings": {
+            "IN": 5,
+            "OUT": 3
+          },
+          "top3": [
+            [
+              "vertical_25",
+              8
+            ],
+            [
+              "vertical_45",
+              8
+            ],
+            [
+              "vertical_50",
+              8
+            ]
+          ]
+        }
+      }
+    },
+    "MOT17-05-FRCNN": {
+      "camera": "moving",
+      "train_frames": 334,
+      "seqLength": 837,
+      "imWidth": 640,
+      "imHeight": 480,
+      "frameRate": 14,
+      "lines": {
+        "horizontal": {
+          "name": "horizontal_65",
+          "points": [
+            12.8,
+            312.0,
+            627.2,
+            312.0
+          ],
+          "train_crossings": {
+            "IN": 9,
+            "OUT": 5
+          },
+          "top3": [
+            [
+              "horizontal_65",
+              14
+            ],
+            [
+              "horizontal_70",
+              14
+            ],
+            [
+              "horizontal_60",
+              13
+            ]
+          ]
+        },
+        "vertical": {
+          "name": "vertical_55",
+          "points": [
+            352.0,
+            470.4,
+            352.0,
+            9.6
+          ],
+          "train_crossings": {
+            "IN": 15,
+            "OUT": 4
+          },
+          "top3": [
+            [
+              "vertical_55",
+              19
+            ],
+            [
+              "vertical_65",
+              18
+            ],
+            [
+              "vertical_45",
+              17
+            ]
+          ]
+        }
+      }
+    },
+    "MOT17-09-FRCNN": {
+      "camera": "static",
+      "train_frames": 210,
+      "seqLength": 525,
+      "imWidth": 1920,
+      "imHeight": 1080,
+      "frameRate": 30,
+      "lines": {
+        "horizontal": {
+          "name": "horizontal_75",
+          "points": [
+            38.4,
+            810.0,
+            1881.6,
+            810.0
+          ],
+          "train_crossings": {
+            "IN": 2,
+            "OUT": 3
+          },
+          "top3": [
+            [
+              "horizontal_75",
+              5
+            ],
+            [
+              "horizontal_80",
+              5
+            ],
+            [
+              "horizontal_70",
+              4
+            ]
+          ]
+        },
+        "vertical": {
+          "name": "vertical_20",
+          "points": [
+            384.0,
+            1058.4,
+            384.0,
+            21.6
+          ],
+          "train_crossings": {
+            "IN": 7,
+            "OUT": 0
+          },
+          "top3": [
+            [
+              "vertical_20",
+              7
+            ],
+            [
+              "vertical_25",
+              6
+            ],
+            [
+              "vertical_30",
+              6
+            ]
+          ]
+        }
+      }
+    },
+    "MOT17-10-FRCNN": {
+      "camera": "moving",
+      "train_frames": 261,
+      "seqLength": 654,
+      "imWidth": 1920,
+      "imHeight": 1080,
+      "frameRate": 30,
+      "lines": {
+        "horizontal": {
+          "name": "horizontal_45",
+          "points": [
+            38.4,
+            486.0,
+            1881.6,
+            486.0
+          ],
+          "train_crossings": {
+            "IN": 2,
+            "OUT": 14
+          },
+          "top3": [
+            [
+              "horizontal_45",
+              16
+            ],
+            [
+              "horizontal_50",
+              11
+            ],
+            [
+              "horizontal_40",
+              4
+            ]
+          ]
+        },
+        "vertical": {
+          "name": "vertical_25",
+          "points": [
+            480.0,
+            1058.4,
+            480.0,
+            21.6
+          ],
+          "train_crossings": {
+            "IN": 8,
+            "OUT": 16
+          },
+          "top3": [
+            [
+              "vertical_25",
+              24
+            ],
+            [
+              "vertical_30",
+              21
+            ],
+            [
+              "vertical_40",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    "MOT17-11-FRCNN": {
+      "camera": "moving",
+      "train_frames": 360,
+      "seqLength": 900,
+      "imWidth": 1920,
+      "imHeight": 1080,
+      "frameRate": 30,
+      "lines": {
+        "horizontal": {
+          "name": "horizontal_55",
+          "points": [
+            38.4,
+            594.0,
+            1881.6,
+            594.0
+          ],
+          "train_crossings": {
+            "IN": 11,
+            "OUT": 7
+          },
+          "top3": [
+            [
+              "horizontal_55",
+              18
+            ],
+            [
+              "horizontal_60",
+              17
+            ],
+            [
+              "horizontal_75",
+              16
+            ]
+          ]
+        },
+        "vertical": {
+          "name": "vertical_40",
+          "points": [
+            768.0,
+            1058.4,
+            768.0,
+            21.6
+          ],
+          "train_crossings": {
+            "IN": 3,
+            "OUT": 6
+          },
+          "top3": [
+            [
+              "vertical_40",
+              9
+            ],
+            [
+              "vertical_50",
+              9
+            ],
+            [
+              "vertical_55",
+              9
+            ]
+          ]
+        }
+      }
+    },
+    "MOT17-13-FRCNN": {
+      "camera": "moving",
+      "train_frames": 300,
+      "seqLength": 750,
+      "imWidth": 1920,
+      "imHeight": 1080,
+      "frameRate": 25,
+      "lines": {
+        "horizontal": {
+          "name": "horizontal_60",
+          "points": [
+            38.4,
+            648.0,
+            1881.6,
+            648.0
+          ],
+          "train_crossings": {
+            "IN": 20,
+            "OUT": 0
+          },
+          "top3": [
+            [
+              "horizontal_60",
+              20
+            ],
+            [
+              "horizontal_65",
+              16
+            ],
+            [
+              "horizontal_55",
+              12
+            ]
+          ]
+        },
+        "vertical": {
+          "name": "vertical_60",
+          "points": [
+            1152.0,
+            1058.4,
+            1152.0,
+            21.6
+          ],
+          "train_crossings": {
+            "IN": 7,
+            "OUT": 12
+          },
+          "top3": [
+            [
+              "vertical_60",
+              19
+            ],
+            [
+              "vertical_25",
+              16
+            ],
+            [
+              "vertical_20",
+              15
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

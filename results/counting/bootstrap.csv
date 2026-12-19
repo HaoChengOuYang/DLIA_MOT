@@ -1,0 +1,5 @@
+method,reference,lines,MAE_diff,ci95_low,ci95_high,lines_better,lines_worse,lines_tied
+B1,B0,14,0.1429,-0.2857,0.6071,3,6,5
+P1,B0,14,0.1786,-0.2509,0.6071,3,7,4
+P2,B0,14,0.1786,-0.3214,0.8214,2,2,10
+P3,B0,14,0.2143,-0.3214,0.8571,3,4,7

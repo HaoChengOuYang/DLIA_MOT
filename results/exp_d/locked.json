@@ -1,0 +1,32 @@
+{
+  "downscale": 4,
+  "method": "sparseOptFlow",
+  "tune_no_cmc": {
+    "cmc": "no_cmc",
+    "downscale": 0,
+    "sequence": "COMBINED_SEQ",
+    "frames": 532,
+    "HOTA": 67.3423,
+    "IDF1": 81.0694,
+    "MOTA": 70.7086,
+    "IDSW": 57,
+    "CLR_TP": 9780,
+    "CLR_FP": 912,
+    "CLR_FN": 2681,
+    "Frag": 97
+  },
+  "tune_best_cmc": {
+    "cmc": "sparseOptFlow_d4",
+    "downscale": 4,
+    "sequence": "COMBINED_SEQ",
+    "frames": 532,
+    "HOTA": 67.7816,
+    "IDF1": 81.8537,
+    "MOTA": 71.1981,
+    "IDSW": 50,
+    "CLR_TP": 9861,
+    "CLR_FP": 939,
+    "CLR_FN": 2600,
+    "Frag": 121
+  }
+}
