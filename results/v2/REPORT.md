@@ -149,3 +149,31 @@ B1′+refind 58.3%, B1′+CMC+refind 59.4%, P3′ 52.1%. Old detector: B0 30.2% 
 
 Per-run tracks, GT copies and TrackEval outputs stay local (`results/v2/<tag>/<row>/{tracks,trackers,gt,groups}`
 are git-ignored); summaries, locks and per-row metrics are committed.
+
+## 10. Tune-only diagnosis of PROP 1 and PROP 2 (after the final runs)
+
+Run on the 11m **tune** split only, with the 11m locks; no further test runs
+([tune_diagnosis.json](ch_mot17_yolo11m_960/tune_diagnosis.json),
+scripts `tune_diagnosis.py` and `tune_protection_calibration.py` in the same folder).
+
+| Tune row | HOTA | AssA | IDSW | Note |
+|---|---:|---:|---:|---|
+| B1′ | 68.29 | 76.77 | 59 | veto on |
+| P1 | 68.19 | 76.55 | 59 | motion states, no CMC |
+| B1′+CMC / P1′ | 68.62 / 68.62 | 77.19 / 77.19 | 50 / 50 | motion states change no outcome with CMC |
+| P2 | 66.66 | 73.62 | 77 | protection with the veto: −1.63 |
+| B1 (no veto) | 68.22 | 76.45 | 44 | |
+| P2 (no veto) | 68.06 | 76.13 | 46 | protection without the veto: −0.16 |
+| P2 / P2′ / P3′ with τ_veto re-calibrated on protected memory (0.380) | 67.52 / 67.75 / 67.98 | 75.19 / 75.63 / 75.76 | 64 / 58 / 56 | recovers about half of the loss |
+
+- **PROP 1:** motion states are assigned often (≈ 2.8k stop, 5.1k move, 1.2k accel/decel/turn
+  track-frames on tune), but with CMC the offsets never change an assignment (identical tune scores),
+  and without CMC they cost 0.10 HOTA. With the 11m detector at 0.45/0.55, first-stage ambiguity
+  that a ≤ 0.025·h shift could resolve is rare.
+- **PROP 2:** on its own, protection costs little (−0.16). Most of the loss comes from its
+  interaction with the appearance veto. Protected memory is staler (same-ID next-frame distance mean
+  0.104 vs 0.093, 99th percentile 0.380 vs 0.319), so a veto calibrated on unprotected memory rejects
+  2.0% of correct same-ID pairs instead of 0.7%. Protection also defers memory for 2.1k crowded
+  track-frames, which removes those tracks from the veto and re-find. Re-calibrating τ_veto on the
+  protected memory recovers about half of the loss; the protected rows stay below their unprotected
+  counterparts on tune, so no further test run was made.
