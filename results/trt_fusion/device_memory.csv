@@ -1,0 +1,5 @@
+split,mode,samples,peak_device_used_mib
+test,full_1280,1227,7180
+test,fusion_s0.45_iou0.50,2272,7688
+mot20,full_1280,14012,7480
+mot20,fusion_s0.45_iou0.50,22316,7794

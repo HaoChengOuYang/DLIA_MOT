@@ -1,0 +1,9 @@
+sequence,kind,batch,height,width
+MOT17-02-FRCNN,full,1,736,1280
+MOT17-02-FRCNN,tiles,4,448,768
+MOT17-05-FRCNN,full,1,960,1280
+MOT17-05-FRCNN,tiles,4,576,768
+MOT20-03,full,1,960,1280
+MOT20-03,tiles,4,608,768
+MOT20-05,full,1,864,1280
+MOT20-05,tiles,4,512,768
