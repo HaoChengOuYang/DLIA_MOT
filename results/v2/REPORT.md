@@ -219,3 +219,24 @@ would at best reproduce B1′+refind. **PROP 2: no redesign.**
 
 Conclusion: with a strong detector, lost tracks are short and easy to localise, and appearance
 contamination is better handled by fresh memory plus a calibrated veto than by freezing memory.
+
+## 12. PROP 2 without the appearance veto (tune only)
+
+Every ReID row was re-run on the **tune** split with and without the veto, on both detectors, with all
+other locks unchanged ([tune_noveto.json](ch_mot17_yolo11m_960/tune_noveto.json), script `tune_noveto.py`).
+Δ is the protected row minus its unprotected counterpart; "seq +" counts sequences where protection helped.
+
+| Pair | 11m, veto on | 11m, veto off | Old 640, veto on | Old 640, veto off |
+|---|---:|---:|---:|---:|
+| P2 − B1′ | −1.63 (3/7) | −0.16 (1/7) | −0.19 (2/7) | −0.12 (3/7) |
+| P2′ − B1′+refind | −1.62 (4/7) | −0.17 (2/7) | +0.02 (3/7) | +0.25 (4/7) |
+| P3′ − B1′+CMC+refind | −1.58 (3/7) | −0.04 (2/7) | −0.25 (3/7) | −0.35 (2/7) |
+
+- Removing the veto removes the large loss on the 11m detector, confirming the interaction in §10, but
+  protection then has no consistent effect (−0.35 to +0.25 HOTA, at most 4 of 7 sequences improved on
+  either detector). It does not meet the pre-agreed bar (≥ +0.3 HOTA on tune with most sequences
+  improved), so no test run was made.
+- Side finding: on the 11m tune split the veto itself does not help once CMC is on
+  (B1′+CMC+refind 68.73 with the veto, 68.95 without; IDSW 49 → 28). On the old 640 detector the veto
+  helps B1′+CMC by 0.12 and costs B1′+CMC+refind 0.06. The +0.22 is below the same bar; the main table
+  keeps the pre-registered rows.
