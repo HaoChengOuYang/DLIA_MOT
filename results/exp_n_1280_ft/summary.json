@@ -1,0 +1,64 @@
+{
+  "weights_path": "runs\\detect\\ch_mot17_yolo11m_1280\\weights\\best.pt",
+  "weights_sha256": "6bd34c99a32e1ab5b852ae495710225543e44bfba92813045faf19f869bd0089",
+  "tune_combined": [
+    {
+      "split": "tune",
+      "variant": "m1280_ft_d35_nsa",
+      "sequence": "COMBINED_SEQ",
+      "frames": 532,
+      "HOTA": 70.0729,
+      "IDF1": 83.761,
+      "MOTA": 73.5735,
+      "IDSW": 38,
+      "CLR_TP": 10162,
+      "CLR_FP": 956,
+      "CLR_FN": 2299,
+      "Frag": 110
+    },
+    {
+      "split": "tune",
+      "variant": "m1280_ft_imm_v2",
+      "sequence": "COMBINED_SEQ",
+      "frames": 532,
+      "HOTA": 70.6735,
+      "IDF1": 84.5726,
+      "MOTA": 74.1835,
+      "IDSW": 32,
+      "CLR_TP": 10182,
+      "CLR_FP": 906,
+      "CLR_FN": 2279,
+      "Frag": 112
+    }
+  ],
+  "mot17_combined": [
+    {
+      "split": "test",
+      "variant": "m1280_ft_d35_nsa",
+      "sequence": "COMBINED_SEQ",
+      "frames": 2659,
+      "HOTA": 59.6638,
+      "IDF1": 71.6681,
+      "MOTA": 62.148,
+      "IDSW": 199,
+      "CLR_TP": 40237,
+      "CLR_FP": 6452,
+      "CLR_FN": 13805,
+      "Frag": 555
+    },
+    {
+      "split": "test",
+      "variant": "m1280_ft_imm_v2",
+      "sequence": "COMBINED_SEQ",
+      "frames": 2659,
+      "HOTA": 60.4567,
+      "IDF1": 72.4139,
+      "MOTA": 62.7586,
+      "IDSW": 172,
+      "CLR_TP": 40291,
+      "CLR_FP": 6203,
+      "CLR_FN": 13751,
+      "Frag": 525
+    }
+  ]
+}
