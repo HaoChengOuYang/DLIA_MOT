@@ -1,0 +1,22 @@
+{
+  "544x960": {
+    "engine_path": "runs\\detect\\ch_mot17_yolo11m_960\\weights\\best_544x960.engine",
+    "imgsz": [
+      544,
+      960
+    ],
+    "engine_mb": 217.68,
+    "engine_sha256": "736c7096f547987867c164e61490f38defaf338b1f52d02a60ebbe82712d3de4",
+    "dummy_verify": "ok"
+  },
+  "736x1280": {
+    "engine_path": "runs\\detect\\ch_mot17_yolo11m_960\\weights\\best_736x1280.engine",
+    "imgsz": [
+      736,
+      1280
+    ],
+    "engine_mb": 358.83,
+    "engine_sha256": "3525e6476343fe89c7140ea845eecc3ebde8c17d538069281ecdc4df7e9e7f0b",
+    "dummy_verify": "ok"
+  }
+}
