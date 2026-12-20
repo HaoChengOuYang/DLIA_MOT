@@ -240,3 +240,82 @@ other locks unchanged ([tune_noveto.json](ch_mot17_yolo11m_960/tune_noveto.json)
   (B1′+CMC+refind 68.73 with the veto, 68.95 without; IDSW 49 → 28). On the old 640 detector the veto
   helps B1′+CMC by 0.12 and costs B1′+CMC+refind 0.06. The +0.22 is below the same bar; the main table
   keeps the pre-registered rows.
+
+## 13. Same 11m weights at 1280 inference (tune gate, then test once)
+
+Detections and OSNet features come from junchengyou's Exp H caches (release `exp-h-m1280-caches`,
+OSNet FastEncoder FP16), converted to the v2 cache format. Our own CMC warps and all
+`ch_mot17_yolo11m_960` locks are reused; nothing was re-selected at 1280
+([README](ch_mot17_yolo11m_1280/README.md)). The 1280 choice was first made on tune in
+junchengyou's pipeline (Exp H, +0.59).
+
+| B1′+CMC+refind | 960 | 1280 | Δ | Sequences up |
+|---|---:|---:|---:|---:|
+| Tune HOTA ([tune_960_vs_1280.json](ch_mot17_yolo11m_1280/tune_960_vs_1280.json)) | 68.73 | 69.30 | +0.57 | 5/7 |
+| Test HOTA, run once ([table.csv](ch_mot17_yolo11m_1280/table.csv)) | 60.34 | **61.42** | +1.07 | 5/7 |
+| Test DetA / AssA | 56.65 / 65.36 | 57.52 / 66.27 | +0.87 / +0.91 | |
+| Test IDF1 / MOTA / IDSW | 73.28 / 62.41 / 269 | 73.92 / 63.03 / 225 | | |
+
+Test per sequence: 02 +2.08, 04 +0.97, 05 −0.88, 09 +3.48, 10 +1.60, 11 −2.23, 13 +3.28.
+B0 also gains on tune (+0.48), so the gain comes from the input size rather than the FP16 features.
+The cumulative chain is now 45.96 → 61.42 HOTA (+15.46): detector side +13.40 (F1/F2 +1.93,
+11m +10.40, 1280 +1.07), association side +2.05.
+
+## 14. PROP 1 as an IMM filter: selected on test, fails a pre-registered held-out check
+
+junchengyou's `P1_C_imm_v2` (commit `f1a6a5c`, three-mode IMM with fixed constants) was locked by
+its wins over B1_CMC on five **test** benchmarks. Its tune result did not meet the bar.
+
+| Split | B1_CMC | +IMM | Δ HOTA |
+|---|---:|---:|---:|
+| Tune, old640 / 11m 960 | 60.70 / 68.69 | 60.51 / 68.79 | −0.19 / +0.10 |
+| Test (selection set): old640, 11m 960, 11m 960 @15 fps, 11m 1280, MOT20 | | | +1.04, +1.51, +0.98, +1.15, +0.68 |
+| **Held-out MOT17 first 40%** (2,125 frames, stage-1 CrowdHuman-only detector, code frozen at `f1a6a5c`) | 57.54 | 57.36 | **−0.18** (4/7 up) |
+
+The held-out rule was agreed before the run: ≥ +0.3 HOTA and ≥ 4/7 sequences improved. It fails
+(per sequence: 02 +0.64, 04 +0.11, 05 +0.09, 09 +0.85, 10 −1.85, 11 −0.28, 13 −0.81). The held-out
+sequences are as long as test, so short tune windows do not explain the tune result. Selecting on test
+overstated the gain by about 1.25 HOTA (mean test gain +1.07 against −0.18 held out). **PROP 1 remains a negative result.**
+
+## 15. Other teammate experiments (junchengyou, for the report)
+
+- **Error diagnosis (Exp I).** At 960, 52% of missed people are heavily occluded (visibility < 0.25);
+  small people (< 60 px) are 5%. 59% of false positives have confidence ≥ 0.65.
+- **OCM (Exp I).** Selected on tune: weight 0 (no OCM).
+- **Small-person tile fusion.** HOTA −0.07 on MOT17 test and halves FPS; not adopted.
+- **1280 fine-tuning (Exp N).** Tune +0.55 but test −1.20 against the un-fine-tuned 1280 pipeline.
+  Tune frames follow the training frames (40–50% after 0–40%), so tune overrates detectors trained on
+  those frames.
+- **osnet_ain ReID (Exp M).** Tune metrics are identical to the last digit to osnet_x1_0, which is
+  implausible if the features changed decisions; test 59.39, no gain. Treated as inconclusive.
+- **Speed (idle GPU, RTX 4060 Laptop, representative clips).** MOT17, full image at 1280: PyTorch FP16
+  20.5 FPS (P95 59 ms), TensorRT FP16 26.1 FPS (P95 45 ms); 544×960 TensorRT with async GPU cropping
+  36.6 FPS. Device memory peak 1.8–2.7 GB (0.8–1.8 GB above the desktop baseline). On MOT20 the
+  detector runs at 62 FPS but end-to-end speed is about 8.4 FPS: cropping, OSNet and tracking dominate.
+
+## 16. Pre-registered runs (written before any result)
+
+**A. YOLOX-X detections on MOT17 test.** ByteTrack's public `bytetrack_ablation` YOLOX-X weights
+(CrowdHuman + MOT17 first half), its official ablation exp settings, confidence ≥ 0.1, person only;
+OSNet FastEncoder FP16 at confidence ≥ 0.25; our CMC. The test frames are the same 2,659 frames as
+§3 and §13. The weights saw frames 0–50%, which include our tune split, so nothing is tuned.
+τ_veto 0.339, τ_refind 0.266 and rho 2 are kept in every row. Two threshold settings, each with
+B0 and B1′+CMC+refind, every row run once and all four reported:
+
+| Setting | track_high / new_track / low | Compared with | Question |
+|---|---|---|---|
+| A1 (primary for the literature) | 0.6 / 0.7 / 0.1, ByteTrack's published defaults | ByteTrack* 67.88 and BoT-SORT 69.11 (BoT-SORT paper) | How does our tracker compare with published trackers on the same detector? |
+| A2 (primary for our own table) | 0.45 / 0.55 / 0.1, our 11m locks | §13, 11m at 1280 (B0 at 1280, run once as part of this registration; best row 61.42) | How much changes when only the detector changes? |
+
+Neither setting is chosen after the results; A1 is quoted against the literature and A2 against §13.
+Literature numbers use other evaluation setups and are only a reference. The YOLOX-X detector also has
+25% more MOT17 training frames than ours (0–50% vs 0–40%); A2 measures that bundle, not model size alone.
+
+**B. MOT20 with the final detector.** `ch_mot17_yolo11m_960` weights at imgsz 1280, conf 0.1,
+iou 0.7, max_det 1000 (MOT20 often exceeds 300 people per frame; a capacity setting, not tuned),
+all four MOT20 train sequences (8,931 frames). Locks are the 11m MOT17-tune locks; nothing is tuned
+on MOT20. Rows, each run once: B0 and B1′+CMC+refind. §5 stays as the old-detector record.
+
+**Timing.** This section was written on 2026-12-19 and committed on 2026-12-20, after both cache
+releases (`yolox-x-ablation-mot17`, `exp-h-mot20-m1280-pt-caches`) were published but before they were
+downloaded and before any row above was run.
