@@ -1,0 +1,67 @@
+{
+  "settings": {
+    "split": "test",
+    "sequence": null,
+    "device": "0",
+    "tracker": {
+      "tracker_type": "bytetrack",
+      "track_high_thresh": 0.25,
+      "track_low_thresh": 0.1,
+      "new_track_thresh": 0.25,
+      "track_buffer": 30,
+      "match_thresh": 0.8,
+      "fuse_score": true
+    },
+    "torch": "2.14.1+cu126",
+    "ultralytics": "8.4.237",
+    "weights_sha256": "4907e97c7ad6b55ed2efe171628b4dc68c255f278d9435738f0468e29762b623",
+    "imgsz": 640,
+    "conf": 0.1,
+    "iou": 0.7,
+    "classes": [
+      0
+    ],
+    "max_det": 300
+  },
+  "lengths": {
+    "MOT17-02-FRCNN": 300,
+    "MOT17-04-FRCNN": 525,
+    "MOT17-05-FRCNN": 419,
+    "MOT17-09-FRCNN": 263,
+    "MOT17-10-FRCNN": 327,
+    "MOT17-11-FRCNN": 450,
+    "MOT17-13-FRCNN": 375
+  },
+  "coco_weights_sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+  "coco_weights_source": "https://huggingface.co/Ultralytics/YOLO11/resolve/8b8ac7d/yolo11s.pt",
+  "detections_sha256": {
+    "MOT17-02-FRCNN": {
+      "coco": "746f4ac8d74abf000831755e38e64a50024c55791868af92e67567f374e15bcf",
+      "mot17": "744aaee42b0a6e9ddac6068681f95e4957c4ff139767238cad78f1fa39f33868"
+    },
+    "MOT17-04-FRCNN": {
+      "coco": "13a7a3410061afe83082220e4001f82061277a8e1694a5b8e1f8f84cb5938bbe",
+      "mot17": "4ad87bf1757bf0cdd6fe99b1ac30fcceefd9439d30f58b9ffe486cd754b32d99"
+    },
+    "MOT17-05-FRCNN": {
+      "coco": "a587e92f5472121c3d9d8fa5ad862be556cbfc490d9fdd77e43250f422cd77be",
+      "mot17": "3fd7aa883832b03423fd8d91bee54b4099ca13fb72f934c017d58b05d1ae2b4f"
+    },
+    "MOT17-09-FRCNN": {
+      "coco": "4161aa0589d5aa9111edd3a0b29734c8438f471aa3b0620fd9063dc1b361a82a",
+      "mot17": "a9fb112339d7d0ada3f18b7a1463188991f6ee068a54a500638b17809ed5cc39"
+    },
+    "MOT17-10-FRCNN": {
+      "coco": "51420594e26a8ca41ef03d1323e4603f089924ee6e3bd18b60ae198e935254c0",
+      "mot17": "2e64246f438aaf798b089f2f34c0f49b75ae5e96b86e77ca940103a7ec573c7e"
+    },
+    "MOT17-11-FRCNN": {
+      "coco": "5f982e68cf4b233968ba2346aafbdd4a54d0b7516bd72ed1d92f77e959c03a91",
+      "mot17": "e05be702f52b3e7334a78e6762433a33c3f9d9221f7b63e67fe230e520b614d2"
+    },
+    "MOT17-13-FRCNN": {
+      "coco": "36c410388febf2734af6b8f9913a5352a9283fa592fb54a99fd8d8b53c883945",
+      "mot17": "d157d003f686357138c607623a94df142a1a0f16ea85702ac62edae4505a3c5e"
+    }
+  }
+}

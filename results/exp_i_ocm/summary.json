@@ -1,0 +1,54 @@
+{
+  "locked_ocm_weight": 0.0,
+  "base_tune": {
+    "split": "tune",
+    "dataset": "MOT17",
+    "variant": "ocm_0.00",
+    "ocm_weight": 0.0,
+    "sequence": "COMBINED_SEQ",
+    "frames": 532,
+    "HOTA": 69.5182,
+    "IDF1": 83.1086,
+    "MOTA": 72.7149,
+    "IDSW": 49,
+    "CLR_TP": 10079,
+    "CLR_FP": 969,
+    "CLR_FN": 2382,
+    "Frag": 122
+  },
+  "best_tune": {
+    "split": "tune",
+    "dataset": "MOT17",
+    "variant": "ocm_0.00",
+    "ocm_weight": 0.0,
+    "sequence": "COMBINED_SEQ",
+    "frames": 532,
+    "HOTA": 69.5182,
+    "IDF1": 83.1086,
+    "MOTA": 72.7149,
+    "IDSW": 49,
+    "CLR_TP": 10079,
+    "CLR_FP": 969,
+    "CLR_FN": 2382,
+    "Frag": 122
+  },
+  "mot17_combined": [
+    {
+      "split": "test",
+      "dataset": "MOT17",
+      "variant": "m1280_d35_nsa",
+      "ocm_weight": 0.0,
+      "sequence": "COMBINED_SEQ",
+      "frames": 2659,
+      "HOTA": 60.861,
+      "IDF1": 72.8816,
+      "MOTA": 63.3729,
+      "IDSW": 167,
+      "CLR_TP": 40549,
+      "CLR_FP": 6134,
+      "CLR_FN": 13493,
+      "Frag": 578
+    }
+  ],
+  "mot20_combined": []
+}

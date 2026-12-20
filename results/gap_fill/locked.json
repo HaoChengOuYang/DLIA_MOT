@@ -1,0 +1,6 @@
+{
+  "max_missing_frames": 5,
+  "selection_split": "MOT17 tune",
+  "selection_rule": "highest combined HOTA among 1, 3, 5; shorter cap wins ties",
+  "source_tracker": "Experiment D P3_fastcond_cmc, sparseOptFlow d=4"
+}

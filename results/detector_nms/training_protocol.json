@@ -1,0 +1,37 @@
+{
+  "start_sha256": "5928ae237650794c48b2f3fcfb279032a22a7ccaaecd34f20f2652d09b9cd993",
+  "seed": 42,
+  "samples_per_domain": 256,
+  "arms": {
+    "uniform": {
+      "data": "runs/detector_occlusion/uniform.yaml",
+      "manifest_sha256": "54e6e98ccf47853a567a4ebf33242303d44f292d3ea2d531f8a93fcb5df43d98",
+      "heavy_frames": 235,
+      "heavy_boxes": 1209
+    },
+    "heavy": {
+      "data": "runs/detector_occlusion/heavy.yaml",
+      "manifest_sha256": "dc24fa2362ac5b5c362a935694c8faa04184fcd6652876beb2d096424f30c260",
+      "heavy_frames": 251,
+      "heavy_boxes": 1255
+    }
+  },
+  "train": {
+    "imgsz": 1280,
+    "epochs": 2,
+    "batch": 2,
+    "nbs": 32,
+    "lr0": 0.0005,
+    "lrf": 0.05,
+    "cos_lr": true,
+    "amp": true,
+    "workers": 0,
+    "device": 0,
+    "seed": 42,
+    "close_mosaic": 0,
+    "save": true,
+    "plots": false,
+    "cache": false,
+    "verbose": false
+  }
+}

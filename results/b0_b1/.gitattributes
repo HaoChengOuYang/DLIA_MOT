@@ -1,0 +1,2 @@
+*.jsonl -text whitespace=cr-at-eol linguist-generated=true
+**/tracks/*.txt linguist-generated=true

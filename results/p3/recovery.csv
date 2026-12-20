@@ -1,0 +1,6 @@
+method,events,same,different,missing_before,missing_after,same_pct_all
+B0,96,27,34,26,9,28.125
+B1,96,31,33,23,9,32.292
+P1,96,29,35,23,9,30.208
+P2,96,27,37,23,9,28.125
+P3,96,28,36,23,9,29.167

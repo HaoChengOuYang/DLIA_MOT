@@ -1,0 +1,7 @@
+split,arm,accepted,same_person,wrong_person,unresolved,judged,wrong_rate_pct,mean_missing_frames,confirm_delay_frames
+tune,refind_1f,2,1,0,1,1,0.0,17.5,0
+tune,refind_2f,0,0,0,0,0,0.0,0.0,1
+test,refind_1f,12,3,1,8,4,25.0,17.75,0
+test,refind_2f,4,2,1,1,3,33.33,17.25,1
+mot20,refind_1f,81,39,17,25,56,30.36,14.79,0
+mot20,refind_2f,30,11,4,15,15,26.67,15.43,1

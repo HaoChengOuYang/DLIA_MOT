@@ -1,0 +1,31 @@
+{
+  "initializer_sha256": "48df972f72887b95cf3b43b3a07c3a7d2398381aea0f9cae64a7ef11d512b727",
+  "projection_sha256": "11fc8718dd2b872990785b10967ab0b18eccf88380596fbc731103ab912788e0",
+  "seed": 42,
+  "epochs": 8,
+  "selected_epoch": 2,
+  "batch": 64,
+  "projection_lr": 0.0001,
+  "classifier_lr": 0.002,
+  "weight_decay": 0.0001,
+  "label_smoothing": 0.1,
+  "min_visibility": 0.45,
+  "min_crop_wh": [
+    8,
+    24
+  ],
+  "min_sampling_gap_frames": 5,
+  "max_crops_per_id": {
+    "train": 12,
+    "tune": 8
+  },
+  "train_crops": 2312,
+  "train_ids": 247,
+  "tune_crops": 1015,
+  "split": {
+    "train": "1..floor(0.4*N)",
+    "tune": "floor(0.4*N)+1..floor(0.5*N)"
+  },
+  "torch": "2.14.1+cu126",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

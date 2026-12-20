@@ -1,0 +1,5 @@
+group,events,B0_same_id,B1_same_id,P1_same_id,P2_same_id,P3_same_id,interaction_count
+all,96,27,31,29,27,28,3
+turn,37,6,9,7,9,8,1
+stop,34,11,11,9,9,9,2
+turn_or_stop,64,13,18,15,15,14,2

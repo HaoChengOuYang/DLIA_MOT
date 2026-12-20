@@ -1,0 +1,59 @@
+{
+  "weights": "C:\\Users\\junch\\Documents\\ChatGPT\\DL\\DLIA_MOT\\runs\\detect\\ch_mot17_yolo11s_960\\weights\\best.pt",
+  "weights_sha256": "12aaf4c2aaeda3a6c330da03bb400e10bd27de4265e2d6bc51363273e9aaa467",
+  "osnet_sha256": "48df972f72887b95cf3b43b3a07c3a7d2398381aea0f9cae64a7ef11d512b727",
+  "association_locked": {
+    "method": "B1",
+    "policy": "gated",
+    "weight": 0.25,
+    "sequence": "COMBINED_SEQ",
+    "frames": 532,
+    "HOTA": 59.4805,
+    "IDF1": 70.0492,
+    "MOTA": 56.3919,
+    "IDSW": 217,
+    "CLR_TP": 9493,
+    "CLR_FP": 2249,
+    "CLR_FN": 2968,
+    "Frag": 246,
+    "DetA": "53.798",
+    "AssA": "68.005",
+    "IDTP": "8477",
+    "IDFP": "3265",
+    "IDFN": "3984",
+    "assigned": 10855,
+    "above_spatial_threshold": 0
+  },
+  "fast_reid_locked": {
+    "clear_iou": 0.6,
+    "refresh_stride": 10,
+    "tune_baseline_hota": 61.2377,
+    "tune_selected": {
+      "variant": "fast_cond",
+      "clear_iou": 0.6,
+      "refresh_stride": 10,
+      "HOTA": 61.2377,
+      "IDF1": 72.7363,
+      "MOTA": 59.4575,
+      "IDSW": 217,
+      "CLR_TP": 9648,
+      "CLR_FP": 2022,
+      "CLR_FN": 2813,
+      "Frag": 245,
+      "eligible_crops": 12435,
+      "extracted_crops": 9477,
+      "skipped_crops": 2958,
+      "skip_pct": 23.79,
+      "zero_reid_frames": 0,
+      "total_frames": 532
+    }
+  },
+  "detector_opts": {
+    "conf": 0.1,
+    "iou": 0.7,
+    "classes": [
+      0
+    ],
+    "max_det": 300
+  }
+}

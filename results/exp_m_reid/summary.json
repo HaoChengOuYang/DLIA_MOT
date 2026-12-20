@@ -1,0 +1,69 @@
+{
+  "osnet_ain_weights_sha256": "8a07e8da38946f7cee37f4561617bf8b6d2fe8f3a4027852893ea092e46d919f",
+  "mean_reid_ms_tune_full_encode": 14.961,
+  "ain_pass_tune": true,
+  "tune_base": {
+    "split": "tune",
+    "dataset": "MOT17",
+    "variant": "osnet_x1_0_d35_nsa",
+    "sequence": "COMBINED_SEQ",
+    "frames": 532,
+    "HOTA": 69.5182,
+    "IDF1": 83.1086,
+    "MOTA": 72.7149,
+    "IDSW": 49,
+    "CLR_TP": 10079,
+    "CLR_FP": 969,
+    "CLR_FN": 2382,
+    "Frag": 122
+  },
+  "tune_ain": {
+    "split": "tune",
+    "dataset": "MOT17",
+    "variant": "osnet_ain_x1_0_d35_nsa",
+    "sequence": "COMBINED_SEQ",
+    "frames": 532,
+    "HOTA": 69.5182,
+    "IDF1": 83.1086,
+    "MOTA": 72.7149,
+    "IDSW": 49,
+    "CLR_TP": 10079,
+    "CLR_FP": 969,
+    "CLR_FN": 2382,
+    "Frag": 122
+  },
+  "mot17_combined": [
+    {
+      "split": "test",
+      "dataset": "MOT17",
+      "variant": "osnet_ain_x1_0_d35_nsa",
+      "sequence": "COMBINED_SEQ",
+      "frames": 2659,
+      "HOTA": 59.3863,
+      "IDF1": 70.3268,
+      "MOTA": 62.7697,
+      "IDSW": 186,
+      "CLR_TP": 40213,
+      "CLR_FP": 6105,
+      "CLR_FN": 13829,
+      "Frag": 533
+    }
+  ],
+  "mot20_combined": [
+    {
+      "split": "mot20",
+      "dataset": "MOT20",
+      "variant": "osnet_ain_x1_0_d35_nsa",
+      "sequence": "COMBINED_SEQ",
+      "frames": 8931,
+      "HOTA": 52.2135,
+      "IDF1": 65.7914,
+      "MOTA": 73.9232,
+      "IDSW": 4965,
+      "CLR_TP": 886879,
+      "CLR_FP": 43171,
+      "CLR_FN": 247735,
+      "Frag": 14530
+    }
+  ]
+}

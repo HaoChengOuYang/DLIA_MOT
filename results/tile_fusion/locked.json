@@ -1,0 +1,50 @@
+{
+  "weights_sha256": "5928ae237650794c48b2f3fcfb279032a22a7ccaaecd34f20f2652d09b9cd993",
+  "osnet_sha256": "48df972f72887b95cf3b43b3a07c3a7d2398381aea0f9cae64a7ef11d512b727",
+  "precision": "fp16",
+  "tracker": {
+    "tracker_type": "bytetrack",
+    "track_high_thresh": 0.45,
+    "track_low_thresh": 0.1,
+    "new_track_thresh": 0.45,
+    "track_buffer": 30,
+    "match_thresh": 0.8,
+    "fuse_score": true
+  },
+  "policy": "gated",
+  "reid_weight": 0.15,
+  "reid_alpha": 0.1,
+  "gmc_downscale": 4,
+  "fast_reid": {
+    "clear_iou": 0.6,
+    "refresh_stride": 10
+  },
+  "detector": {
+    "conf": 0.1,
+    "iou": 0.7,
+    "classes": [
+      0
+    ],
+    "max_det": 300
+  },
+  "small_height": 64,
+  "warmup": 20,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.14.1+cu126",
+  "tile_mode": {
+    "columns": 2,
+    "rows": 2,
+    "overlap": 0.25,
+    "imgsz": 768
+  },
+  "contained_fraction": 0.8,
+  "full_max_retained": true,
+  "source_sha256": "a535f4a3bb83a9930110f3e45dd3a2792ef0155924e7dcf88201bea14b4c7f41",
+  "evaluator_sha256": "f9dc2c13d64449920ce7d348a9e99a7ae881c04b74631b6a8506b97bd102582e",
+  "gate": {
+    "score": 0.45,
+    "duplicate_iou": 0.5
+  },
+  "tune_sha256": "763840964a813d9dcb8676eb8e909fa2e9b69a14e3b340dbce0e8c6d0d78f8f9",
+  "rule": "MOT17 tune: maximize small Recall, then precision, then stricter gates"
+}

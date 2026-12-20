@@ -1,0 +1,14 @@
+{
+  "weights_sha256": "5928ae237650794c48b2f3fcfb279032a22a7ccaaecd34f20f2652d09b9cd993",
+  "imgsz": 1280,
+  "frames": 532,
+  "split": "MOT17 tune",
+  "coverage_iou": 0.5,
+  "overlap_fraction": 0.2,
+  "conf": 0.1,
+  "iou": 0.7,
+  "classes": [
+    0
+  ],
+  "max_det": 300
+}

@@ -1,0 +1,35 @@
+{
+  "weights_sha256": "12aaf4c2aaeda3a6c330da03bb400e10bd27de4265e2d6bc51363273e9aaa467",
+  "B0": {
+    "method": "B0",
+    "track_high_thresh": 0.45,
+    "new_track_thresh": 0.45,
+    "weight": 0.0,
+    "sequence": "COMBINED_SEQ",
+    "frames": 532,
+    "HOTA": 67.0704,
+    "IDF1": 80.4784,
+    "MOTA": 70.6444,
+    "IDSW": 61,
+    "CLR_TP": 9781,
+    "CLR_FP": 917,
+    "CLR_FN": 2680,
+    "Frag": 102
+  },
+  "P3_fastcond": {
+    "method": "P3_fastcond",
+    "track_high_thresh": 0.45,
+    "new_track_thresh": 0.45,
+    "weight": 0.15,
+    "sequence": "COMBINED_SEQ",
+    "frames": 532,
+    "HOTA": 67.3423,
+    "IDF1": 81.0694,
+    "MOTA": 70.7086,
+    "IDSW": 57,
+    "CLR_TP": 9780,
+    "CLR_FP": 912,
+    "CLR_FN": 2681,
+    "Frag": 97
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "split": "test",
+  "sequence": null,
+  "device": "0",
+  "tracker": {
+    "tracker_type": "bytetrack",
+    "track_high_thresh": 0.25,
+    "track_low_thresh": 0.1,
+    "new_track_thresh": 0.25,
+    "track_buffer": 30,
+    "match_thresh": 0.8,
+    "fuse_score": true
+  },
+  "torch": "2.14.1+cu126",
+  "ultralytics": "8.4.237",
+  "weights_sha256": "4907e97c7ad6b55ed2efe171628b4dc68c255f278d9435738f0468e29762b623",
+  "imgsz": 640,
+  "conf": 0.1,
+  "iou": 0.7,
+  "classes": [
+    0
+  ],
+  "max_det": 300
+}

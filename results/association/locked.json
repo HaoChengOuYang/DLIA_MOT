@@ -1,0 +1,22 @@
+{
+  "method": "B1",
+  "policy": "gated",
+  "weight": 0.25,
+  "sequence": "COMBINED_SEQ",
+  "frames": 532,
+  "HOTA": 59.4805,
+  "IDF1": 70.0492,
+  "MOTA": 56.3919,
+  "IDSW": 217,
+  "CLR_TP": 9493,
+  "CLR_FP": 2249,
+  "CLR_FN": 2968,
+  "Frag": 246,
+  "DetA": "53.798",
+  "AssA": "68.005",
+  "IDTP": "8477",
+  "IDFP": "3265",
+  "IDFN": "3984",
+  "assigned": 10855,
+  "above_spatial_threshold": 0
+}

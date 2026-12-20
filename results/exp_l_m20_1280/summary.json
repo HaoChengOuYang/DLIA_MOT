@@ -1,0 +1,43 @@
+{
+  "backend": "engine",
+  "model": "runs\\detect\\ch_mot17_yolo11m_960\\weights\\best_736x1280.engine",
+  "imgsz": [
+    736,
+    1280
+  ],
+  "parity_diff_vs_pt": 0.20430000000000348,
+  "mot20_combined": [
+    {
+      "dataset": "MOT20",
+      "backend": "engine",
+      "imgsz": "(736, 1280)",
+      "variant": "m1280_p3cd",
+      "sequence": "COMBINED_SEQ",
+      "frames": 8931,
+      "HOTA": 51.2181,
+      "IDF1": 65.2896,
+      "MOTA": 71.1349,
+      "IDSW": 3289,
+      "CLR_TP": 842259,
+      "CLR_FP": 31864,
+      "CLR_FN": 292355,
+      "Frag": 10110
+    },
+    {
+      "dataset": "MOT20",
+      "backend": "engine",
+      "imgsz": "(736, 1280)",
+      "variant": "m1280_d35_nsa",
+      "sequence": "COMBINED_SEQ",
+      "frames": 8931,
+      "HOTA": 52.628,
+      "IDF1": 66.4671,
+      "MOTA": 73.6397,
+      "IDSW": 4664,
+      "CLR_TP": 883874,
+      "CLR_FP": 43684,
+      "CLR_FN": 250740,
+      "Frag": 15757
+    }
+  ]
+}

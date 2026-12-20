@@ -1,0 +1,48 @@
+{
+  "split": "tune",
+  "sequence": null,
+  "device": "cuda:0",
+  "tracker": {
+    "tracker_type": "bytetrack",
+    "track_high_thresh": 0.25,
+    "track_low_thresh": 0.1,
+    "new_track_thresh": 0.25,
+    "track_buffer": 30,
+    "match_thresh": 0.8,
+    "fuse_score": true
+  },
+  "torch": "2.14.1+cu126",
+  "ultralytics": "8.4.237",
+  "weights_sha256": "4907e97c7ad6b55ed2efe171628b4dc68c255f278d9435738f0468e29762b623",
+  "imgsz": 640,
+  "conf": 0.1,
+  "iou": 0.7,
+  "classes": [
+    0
+  ],
+  "max_det": 300,
+  "all_tune": true,
+  "weight": 0.25,
+  "alpha": 0.1,
+  "osnet_url": "https://huggingface.co/kaiyangzhou/osnet/resolve/a5c5cc037c24235cda3b21085b93ad77c9616224/osnet_x1_0_msmt17_combineall_256x128_amsgrad_ep150_stp60_lr0.0015_b64_fb10_softmax_labelsmooth_flip_jitter.pth",
+  "osnet_sha256": "48df972f72887b95cf3b43b3a07c3a7d2398381aea0f9cae64a7ef11d512b727",
+  "detections_sha256": {
+    "MOT17-02-FRCNN": "e0083b3e7645defddeada3ad0461ac6296afccae3a0e78c0315729e2bff262b9",
+    "MOT17-04-FRCNN": "3cba4efe8eebea7af667dd663b111da4cde4d8ddcbbeeaa37272f73e1ff02aa3",
+    "MOT17-05-FRCNN": "ccc8b1467709463da40c9052cc50a6ec95d7113e39452553ca3dd96b6db3e329",
+    "MOT17-09-FRCNN": "e753a805160339d2e7d4802fe02d6dcbe7b8402b71af58c23e7af9b28fc39f04",
+    "MOT17-10-FRCNN": "7ae5a7a6b9381442c0c3141a8c989799f39c6cd54997c59f94de67590e705d33",
+    "MOT17-11-FRCNN": "84a5b252318e8a0adc9950db67993e028baf4c1f143d076e8bb9738e24cd8b33",
+    "MOT17-13-FRCNN": "67fd0f9b90a31cde6a3b9402606a23b1e2f8d37a7648202af6a188afb65da822"
+  },
+  "min_iou": 0.1,
+  "embeddings_sha256": {
+    "MOT17-02-FRCNN": "17b84fb630ea28325524a531730c9b766d87b7824d5eb29915764941f08a7c70",
+    "MOT17-04-FRCNN": "3328c591154ca5356eebd29660039d62101d21100c189a68430f875c4d2f918a",
+    "MOT17-05-FRCNN": "04717e24a02413bbe339b574c2e982a52c7748eb96b3acaf9eeeea948928b047",
+    "MOT17-09-FRCNN": "6eb6c0d5610a72b925d65ed36998683f2c66c108203b0b4f68318fe97d5a59da",
+    "MOT17-10-FRCNN": "18bb56a910a53628617a5b5b14584b337688671fe9319edfb1a820c309e6261e",
+    "MOT17-11-FRCNN": "5248f256010661fae050e7b346163b441f94065bd059b7d488e04fe6a8910733",
+    "MOT17-13-FRCNN": "311e8982ffe562cb311cd4000729b998a86a3373c33ce65d71c87d7c604a0bcc"
+  }
+}
