@@ -319,3 +319,59 @@ on MOT20. Rows, each run once: B0 and B1′+CMC+refind. §5 stays as the old-det
 **Timing.** This section was written on 2026-12-19 and committed on 2026-12-20, after both cache
 releases (`yolox-x-ablation-mot17`, `exp-h-mot20-m1280-pt-caches`) were published but before they were
 downloaded and before any row above was run.
+
+## 17. Pre-registered runs: results (each row run once)
+
+All seven rows of §16 were run once on 2026-12-20, after §16 was pushed (`4d9e6e5`). Both cache releases
+were hash-checked against their release notes; frame alignment was checked against our 11m 1280 cache
+(MOT17, best at shift 0 on all seven sequences) and against MOT20 ground truth (74–89% of boxes with
+confidence ≥ 0.5 match a GT box at IoU ≥ 0.5). YOLOX-X boxes are left unclipped, as in ByteTrack's
+official pipeline; MOT17 ground truth also extends past the image border. No MOT20 frame reached
+300 boxes (maximum 258), so the max_det capacity setting changed nothing. All locks are the
+`ch_mot17_yolo11m_960` tune locks (A1 overrides only track_high and new_track).
+
+| Detector, split | Row | HOTA | DetA | AssA | IDF1 | MOTA | IDSW | Frag |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 11m @1280, MOT17 test | B0 | 59.40 | 57.54 | 62.01 | 70.28 | 63.30 | 195 | 504 |
+| | B1′+CMC+refind (§13) | **61.42** | 57.52 | 66.27 | 73.92 | 63.03 | 225 | 600 |
+| YOLOX-X, MOT17 test, A1 (0.6 / 0.7) | B0 | **67.80** | 66.46 | 69.75 | 79.39 | 77.80 | 213 | 437 |
+| | B1′+CMC+refind | 67.04 | 66.07 | 68.58 | 79.06 | 77.02 | 314 | 577 |
+| YOLOX-X, MOT17 test, A2 (0.45 / 0.55) | B0 | **67.37** | 66.37 | 69.04 | 78.70 | 77.19 | 292 | 541 |
+| | B1′+CMC+refind | 66.50 | 65.75 | 67.89 | 78.24 | 76.20 | 390 | 690 |
+| 11m @1280, MOT20 train (8,931 frames) | B0 | **49.73** | 53.97 | 46.10 | 63.55 | 68.78 | 3,212 | 10,808 |
+| | B1′+CMC+refind | 49.60 | 53.84 | 46.00 | 63.47 | 68.40 | 4,277 | 12,255 |
+
+Tables: [A1](yolox_x_ablation/A1/table.csv), [A2](yolox_x_ablation/A2/table.csv),
+[11m 1280](ch_mot17_yolo11m_1280/table.csv), [MOT20](mot20_m1280/table.csv).
+
+**Association gain (B1′+CMC+refind − B0), HOTA per sequence**
+
+| Setting | 02 | 04 | 05 | 09 | 10 | 11 | 13 | All |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 11m @1280 | −0.76 | +0.67 | +3.14 | +4.21 | +2.83 | +6.07 | +10.46 | **+2.02** (6/7) |
+| YOLOX-X A1 | −3.68 | −1.33 | −5.27 | +3.74 | +2.87 | −0.89 | +5.25 | **−0.76** (3/7) |
+| YOLOX-X A2 | −3.17 | −1.68 | −5.07 | +3.39 | +3.18 | −1.39 | +5.36 | **−0.87** (3/7) |
+
+MOT20 per sequence: 01 −0.76, 02 +0.00, 03 −1.22, 05 +0.50; all −0.12 (one of four up, 02 unchanged).
+
+Findings:
+
+1. **Our B0 reproduces the published ByteTrack number.** On the same YOLOX-X weights with ByteTrack's
+   default thresholds, B0 reaches 67.80 HOTA against 67.88 reported for ByteTrack* in the BoT-SORT paper.
+   The two setups differ in details, but the match indicates that our ByteTrack replay and TrackEval
+   setup are sound.
+2. **The detector dominates.** With the same thresholds (A2), changing only the detector moves B0 from 59.40 to 67.37 on MOT17 test
+   (+7.97). On MOT20 the final detector moves B0 from 17.40 (§5, old 640 detector) to 49.73 (+32.32).
+3. **The association gain does not transfer.** B1′+CMC+refind beats B0 by +2.02 on the detector it was
+   tuned with, but loses 0.76 and 0.87 on YOLOX-X and 0.12 on MOT20. IDSW rises in all four settings
+   (+30, +101, +98, +1,065). The YOLOX-X gains stay on MOT17-09, -10 and -13 (+2.9 to +5.4); the losses
+   are on 02, 04, 05 and 11. The +2.05 association share in §13 therefore holds for the 11m detector
+   only, and the conclusion of the study is that the association modules are detector-specific.
+4. **Likely cause, not tested.** τ_veto, τ_refind and rho were calibrated on 11m tune features and
+   boxes. A different detector changes box tightness, confidence and the ReID distance distribution, so
+   the calibrated thresholds may no longer separate same and different identities. Testing this needs
+   a clean YOLOX-X tune split; the public weights were trained on our tune frames, so we did not
+   re-calibrate on test.
+5. **Against the literature.** On YOLOX-X our full tracker (B1′+CMC+refind, A1: 67.04) is below ByteTrack* 67.88 and
+   BoT-SORT 69.11; only B0 matches ByteTrack. Literature numbers come from other evaluation setups and
+   are a reference only.

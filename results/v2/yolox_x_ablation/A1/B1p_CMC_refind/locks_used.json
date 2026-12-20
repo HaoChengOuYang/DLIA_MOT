@@ -1,0 +1,20 @@
+{
+  "track_high": 0.6,
+  "new_track": 0.7,
+  "f2_source": "runs\\v2\\cache\\ch_mot17_yolo11m_960\\tune",
+  "tau_veto": 0.3392971396446227,
+  "tau_refind": 0.2663072347640991,
+  "refind_pos_accept": 0.38333333333333336,
+  "counts": {
+    "veto_pos": 9830,
+    "refind_pos": 60,
+    "neg": 281621
+  },
+  "calibration_source": "runs\\v2\\cache\\ch_mot17_yolo11m_960\\tune",
+  "rho": 2.0,
+  "rho_source": "runs\\v2\\cache\\ch_mot17_yolo11m_960\\tune",
+  "gap": 10,
+  "gain_hota": 0.23780000000000712,
+  "gap_source": "runs\\v2\\cache\\ch_mot17_yolo11m_960\\tune",
+  "locks_from": "ch_mot17_yolo11m_960 with ByteTrack defaults 0.6/0.7"
+}
