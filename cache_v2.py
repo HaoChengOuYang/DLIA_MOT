@@ -2,6 +2,7 @@
 import configparser
 import hashlib
 import json
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent
 MOT17 = ROOT / "data/raw/MOT17/train"
 MOT20 = ROOT / "data/raw/MOT20/train"
+EXP_H_WEIGHTS = "5928ae237650794c48b2f3fcfb279032a22a7ccaaecd34f20f2652d09b9cd993"  # final YOLO11m
 
 
 @dataclass
@@ -129,4 +131,26 @@ def convert_old_mot20(out, cache=ROOT / "runs/mot20/cache"):
         seqs[name] = SequenceData(name, seq_fps(MOT20 / name), 1, boxes, feats)
         save_sequence(out, seqs[name])
     write_manifest(out, seqs, {"source": "old640 MOT20"})
+    return out
+
+
+def convert_exp_h(split, out, source=ROOT / "runs/exp_h", mot17=MOT17, names=None):
+    """Convert the 1280 px caches of release exp-h-m1280-caches: same arrays, plus our manifest."""
+    from prepare_mot17 import SEQUENCES, parse_seqinfo
+    from run_b0 import bounds
+    source, out = Path(source) / f"{split}_cache_m_1280", Path(out)
+    ready = json.loads((source / "ready.json").read_text())
+    if ready != {"weights_sha256": EXP_H_WEIGHTS, "imgsz": 1280}:
+        raise ValueError(f"Unexpected detector in {source}: {ready}")
+    seqs = {}
+    for name in names or SEQUENCES:
+        first, last = bounds(parse_seqinfo(Path(mot17) / name)[0], split)
+        with np.load(source / f"{name}.npz", allow_pickle=False) as z:
+            offsets = z["offsets"]
+        if len(offsets) != last - first + 2:
+            raise ValueError(f"{name}: {len(offsets) - 1} frames, expected {last - first + 1}")
+        out.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / f"{name}.npz", out / f"{name}.npz")
+        seqs[name] = SequenceData(name, seq_fps(Path(mot17) / name), first, range(last - first + 1), [])
+    write_manifest(out, seqs, {"source": f"release exp-h-m1280-caches, {split}", **ready})
     return out

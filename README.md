@@ -2,6 +2,108 @@
 
 *Occlusion-Aware Appearance Association for Robust Multi-Pedestrian Tracking and Movement Analysis*
 
+## Final system
+
+YOLO11m (trained on CrowdHuman and MOT17, 1280 px input) with a ByteTrack-style tracker, to which we add an
+appearance veto, camera-motion compensation (CMC) and a re-find step for lost people. It is on the branch
+`opt/v2`. Full results and limits: [results/v2/REPORT.md](results/v2/REPORT.md).
+
+MOT17 `test` split (second half of each training video, 2,659 frames):
+
+| System | HOTA | IDF1 | MOTA | ID switches |
+|---|---:|---:|---:|---:|
+| First baseline (YOLO11s 640 px, stock ByteTrack) | 45.96 | 53.52 | 40.51 | 697 |
+| Final detector + tuned ByteTrack (`B0`) | 59.40 | 70.28 | 63.30 | 195 |
+| **Final system (`B1p_CMC_refind`)** | **61.42** | **73.92** | **63.03** | **225** |
+
+### Reproduce the result (no GPU and no MOT17 images needed)
+
+The detections, appearance vectors, camera motion and labels are in two releases, so only the tracker and the
+evaluation run. Use PowerShell, from an empty folder.
+
+**1. Code and environment** (Python 3.12):
+
+```powershell
+git clone -b opt/v2 https://github.com/HaoChengOuYang/DLIA_MOT.git
+cd DLIA_MOT
+uv venv --python 3.12 .venv
+uv pip install torch==2.14.1+cu126 torchvision==0.29.1+cu126 --index-url https://download.pytorch.org/whl/cu126
+uv pip install -r requirements-b0.txt
+```
+
+**2. Data.** Download both files into the repository root and compare the SHA-256 values:
+
+| File | Size | Contains | SHA-256 |
+|---|---:|---|---|
+| [v2_handoff.zip](https://github.com/HaoChengOuYang/DLIA_MOT/releases/download/v2-handoff/v2_handoff.zip) | 184 MB | MOT17 / MOT20 labels, camera motion | `8bc149cef7e0342aed78775c4c7d846497a929804bfcd7edd8b38d17f1dc6b9a` |
+| [exp_h_m1280_caches.zip](https://github.com/HaoChengOuYang/DLIA_MOT/releases/download/exp-h-m1280-caches/exp_h_m1280_caches.zip) | 152 MB | YOLO11m detections at 1280 px, OSNet vectors | `3e47938b835340aa976d5c2c67c91c39a0eb5384c02a08b115340fdd1f1ce7be` |
+
+```powershell
+Get-FileHash v2_handoff.zip, exp_h_m1280_caches.zip
+Expand-Archive v2_handoff.zip . -Force
+Expand-Archive exp_h_m1280_caches.zip . -Force
+.venv\Scripts\python.exe -c "import cache_v2 as c; c.convert_exp_h('test', 'runs/v2/cache/ch_mot17_yolo11m_1280/test')"
+```
+
+**3. Track and evaluate:**
+
+```powershell
+.venv\Scripts\python.exe replay_v2.py final --cache runs/v2/cache/ch_mot17_yolo11m_1280/test --tag my_run --locks-from ch_mot17_yolo11m_960 --rows B0 B1p_CMC_refind
+```
+
+The scores are written to `results/v2/my_run/table.csv` and must equal the last two rows of the table above
+(also in [results/v2/ch_mot17_yolo11m_1280/table.csv](results/v2/ch_mot17_yolo11m_1280/table.csv)). The tracks are in
+`results/v2/my_run/<row>/tracks/`. A run never overwrites an existing one, so use a new `--tag` each time.
+`--locks-from` loads the tracker settings, which were chosen on the `tune` split only. Add `B1p` and `B1p_CMC` to
+`--rows` for the module ablation.
+
+### Draw a video
+
+This needs the MOT17 images. Run `.venv\Scripts\python.exe prepare_mot17.py` **before** step 2, because it skips the
+download (about 5.5 GB) when the label files already exist.
+
+```powershell
+.venv\Scripts\python.exe demo_counting.py --tracks results/v2/my_run/B1p_CMC_refind/tracks/MOT17-04-FRCNN.txt --images data/raw/MOT17/train/MOT17-04-FRCNN/img1 --first-image 526 --fps 30 --line 0,600,1920,600 --out out.mp4
+```
+
+`--first-image` is the first frame of the test half: 301 (MOT17-02), 526 (04), 419 (05), 263 (09), 328 (10),
+451 (11), 376 (13).
+
+### Detector weights and training
+
+| | |
+|---|---|
+| Weights | [ch_mot17_yolo11m_960_best.pt](https://github.com/HaoChengOuYang/DLIA_MOT/releases/download/b0-b1-mot20-caches-weights/ch_mot17_yolo11m_960_best.pt) (41 MB); save as `runs/detect/ch_mot17_yolo11m_960/weights/best.pt` |
+| SHA-256 | `5928ae237650794c48b2f3fcfb279032a22a7ccaaecd34f20f2652d09b9cd993` |
+| Inference | `imgsz=1280, conf=0.1, iou=0.7, classes=[0], max_det=300` |
+| Training code | `prepare_crowdhuman.py`, `train_exp_b.py` and `train_exp_e.py` on the branch [codex/b0-b1-tracking](https://github.com/HaoChengOuYang/DLIA_MOT/tree/codex/b0-b1-tracking) |
+
+Training has two stages: CrowdHuman at 640 px for 15 epochs (batch 8), then MOT17 `train` plus the same number of
+CrowdHuman images at 960 px for 20 epochs (batch 2). On that branch, after `prepare_mot17.py`:
+
+```powershell
+.venv\Scripts\python.exe prepare_crowdhuman.py
+.venv\Scripts\python.exe train_exp_e.py all
+```
+
+The 1280 px detections in the release were made by `exp_h_acc.py` on the same branch.
+
+### Main files
+
+| File | Role |
+|---|---|
+| `tracker_v2.py` | final tracker: veto, CMC, re-find, and the two proposals (PROP 1, PROP 2) |
+| `cmc.py` | camera motion from optical flow (needs images) |
+| `calibrate.py` | veto and re-find distances from the `tune` split |
+| `replay_v2.py` | runs tracker variants on saved detections and scores them with TrackEval |
+| `cache_v2.py` | format of the saved detections |
+| `counting.py`, `demo_counting.py` | line counting, movement direction, videos |
+| `test_v2_*.py` | tests; run `.venv\Scripts\python.exe -m unittest discover -p "test_v2_*.py"` |
+
+---
+
+The sections below document the first system and the earlier experiments (YOLO11s at 640 px).
+
 ## Environment
 
 - **GPU**: NVIDIA GeForce RTX 3080 Ti (12 GB)
