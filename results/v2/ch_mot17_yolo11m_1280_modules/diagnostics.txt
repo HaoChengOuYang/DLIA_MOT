@@ -1,0 +1,15 @@
+B0               static  HOTA 62.3129 IDF1 73.3414 IDSW 78
+B0               moving  HOTA 52.4014 IDF1 63.3964 IDSW 117
+B1p              static  HOTA 62.624 IDF1 73.3096 IDSW 122
+B1p              moving  HOTA 54.4367 IDF1 66.9394 IDSW 143
+B1p_CMC          static  HOTA 62.6624 IDF1 73.4874 IDSW 125
+B1p_CMC          moving  HOTA 57.4715 IDF1 72.342 IDSW 100
+B1p_CMC_refind   static  HOTA 62.9766 IDF1 74.2277 IDSW 126
+B1p_CMC_refind   moving  HOTA 57.798 IDF1 73.2217 IDSW 99
+method,events,same,different,missing_before,missing_after,same_pct_all
+B0,96,47,31,11,7,48.958
+B1p,96,47,28,11,10,48.958
+B1p_CMC,96,53,26,10,7,55.208
+B1p_CMC_refind,96,59,22,10,5,61.458
+
+{'total': 82, 'correct': 25, 'unmatched': 39, 'precision': 0.3048780487804878}

@@ -1,0 +1,2 @@
+method,reference,lines,MAE_diff,ci95_low,ci95_high,lines_better,lines_worse,lines_tied
+B1p_CMC_refind,B0,14,-0.3214,-0.7857,0.0714,7,2,5
